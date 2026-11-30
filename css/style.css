@@ -81,6 +81,46 @@
             padding-left: 15px;
         }
 
+        .update-entry {
+            display: grid;
+            grid-template-columns: 10rem 1fr;
+            align-items: baseline;
+            gap: 8px 24px;
+            padding: 22px 0;
+            border-top: 1px solid #334155;
+        }
+
+        .update-entry time {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .update-entry h3 {
+            margin: 0;
+        }
+
+        .update-entry a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .update-entry a:hover,
+        .update-entry a:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .update-entry p {
+            max-width: 64ch;
+            margin: 5px 0 0;
+        }
+
+        @media (max-width: 600px) {
+            .update-entry {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .grid {
             display: grid;
             grid-template-columns:
