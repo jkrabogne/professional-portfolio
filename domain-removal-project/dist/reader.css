@@ -1,0 +1,84 @@
+/* Checklists and change records supplement the shared runbook chapter styles. */
+.rr-count {
+  color: var(--muted);
+  font: .85rem/1.6 var(--mono);
+}
+.rr-checks {
+  min-width: 0;
+  margin: .8rem 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.rr-check {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  padding: .7rem 1rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.rr-check + .rr-check { border-top: 1px solid var(--border); }
+.rr-check input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.rr-check input:checked + span { color: #7dd3fc; }
+.rr-print {
+  padding: .5rem .85rem;
+  border: 1px solid #3a5074;
+  border-radius: 6px;
+  background: var(--panel);
+  color: #7dd3fc;
+  font: 600 .88rem/1.5 Arial, sans-serif;
+  cursor: pointer;
+}
+.rr-print:hover { background: #19283e; }
+.rr-check input:focus-visible, .rr-print:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.rr-record th:first-child { width: 43%; }
+.rr-record tbody th {
+  border-top: 1px solid #29364b;
+  background: transparent;
+  color: #e2e8f0;
+  font-weight: 400;
+}
+
+@media print {
+  .runbook-page, .runbook-page * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+  .portfolio-nav, .skip-link, .hero-links, .book-meta, .terminal,
+  .contents-rail, .back-link, footer, .rr-print, .entry > summary::after { display: none !important; }
+  .runbook-hero, .reader-layout, .hero-inner {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .runbook-hero h1 { font-size: 25pt; }
+  .hero-deck { max-width: none; font-size: 10pt; }
+  .chapter { padding: .8rem 0; }
+  .chapter + .chapter { padding-top: .8rem; }
+  .chapter h2, .chapter h3, .chapter h4, .entry > summary { break-after: avoid; }
+  .entry { border: 0; }
+  .entry-body { padding: .1rem 0; }
+  .chapter pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
+  .table-scroll { overflow: visible; border-radius: 0; }
+  .table-scroll table:has(th) { min-width: 0; }
+  .table-scroll tr, .rr-check { break-inside: avoid; }
+  .rr-record th, .rr-record td { padding: .35rem .55rem; border: 1px solid #777; }
+  .rr-record td { height: 2rem; }
+  .chapter-list details:not([open])::details-content { display: block; content-visibility: visible; }
+  .rr-print-record .runbook-hero,
+  .rr-print-record .chapter-list > :not(#change-record) { display: none; }
+  .rr-print-record #change-record { padding: 0; border: 0; }
+}

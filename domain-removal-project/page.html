@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Windows Server domain removal and post-change validation for Dynamics NAV and Business Central. Technical Knowledge Base, Volume 02.">
+    <title>Windows Server Domain Removal · Volume 02 | JKA.dev</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="reader.css">
+    <script src="app.js" defer></script>
+    <script src="reader.js" defer></script>
+</head>
+<body class="runbook-page" id="top">
+    <a class="skip-link" href="#reader">Skip to the runbook</a>
+    <nav class="portfolio-nav" aria-label="Portfolio">
+        <a class="logo" href="../../index.html#home">JKA.dev</a>
+        <div>
+            <a href="../../index.html#home">Home</a>
+            <a href="../../index.html#updates">Updates</a>
+            <a href="../../index.html#about">About</a>
+            <a href="../../index.html#skills">Skills</a>
+            <a href="../../index.html#projects">Projects</a>
+            <a class="current-area" href="../../index.html#runbooks">Runbooks</a>
+            <a href="../../index.html#contact">Contact</a>
+        </div>
+    </nav>
+    <main>
+        <header class="hero runbook-hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="book-meta">
+                        <a href="../../index.html#runbooks">Runbooks</a>
+                        <span aria-hidden="true">/</span>
+                        <span>Volume 02</span>
+                    </div>
+                    <h1>Windows Server domain removal and NAV / BC validation<br>Execution Runbook</h1>
+                    <p class="hero-deck">Move a Windows Server from Active Directory to a workgroup, then check Dynamics NAV and Business Central services, database connectivity, and user sign-in against the pre-change baseline.</p>
+                    <p class="issue-line"><time datetime="2026-08">Reviewed August 2026</time><span aria-hidden="true">·</span>Revision 1.0<span aria-hidden="true">·</span>Internal Use</p>
+                    <div class="hero-links">
+                        <a class="button" href="#procedure">Read procedure <span aria-hidden="true">↓</span></a>
+                        <a class="text-link" href="#checklist">View checklist <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <figure class="terminal">
+                    <figcaption>
+                        <span class="terminal-label"><b aria-hidden="true">&gt;_</b> Windows PowerShell</span>
+                        <a href="#phase-infrastructure">Membership check <span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                    <div class="terminal-body">
+                        <div class="terminal-command"><span aria-hidden="true">PS&gt; </span>Get-CimInstance Win32_ComputerSystem |<br>&nbsp;&nbsp;&nbsp;&nbsp;Select-Object Name, Domain, PartOfDomain, Workgroup</div>
+                        <samp><span>=== EXPECTED AFTER RESTART ===</span>
+Name         : &lt;SERVER_NAME&gt;
+Domain       : WORKGROUP
+PartOfDomain : False
+Workgroup    : WORKGROUP</samp>
+                    </div>
+                </figure>
+            </div>
+        </header>
+
+        <div class="reader-layout" id="reader" tabindex="-1">
+            <aside class="contents-rail">
+                <details class="chapter-menu" open>
+                    <summary>Volume contents</summary>
+                    <ol aria-label="Runbook chapters">
+                        <li><a href="#overview"><span>01</span>Document control</a></li>
+                        <li><a href="#procedure"><span>02</span>Domain removal procedure</a></li>
+                        <li><a href="#reference"><span>03</span>Technical reference</a></li>
+                        <li><a href="#commands"><span>04</span>PowerShell commands</a></li>
+                        <li><a href="#checklist"><span>05</span>Completion checklist</a></li>
+                        <li><a href="#change-record"><span>06</span>Change record</a></li>
+                    </ol>
+                </details>
+            </aside>
+            <div class="chapter-list">
+                <section class="chapter" id="overview" aria-labelledby="overview-heading">
+                    <h2 id="overview-heading"><span class="chapter-number">01</span>Document control and scope</h2>
+                    <details class="cover-notes">
+                        <summary>Original cover notes</summary>
+                        <p><strong>Removing a Windows Server from an Active Directory Domain</strong></p>
+                        <p>Post-change validation for Microsoft Dynamics NAV / Business Central services, user access, and legacy Windows identity references.</p>
+                    </details>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Document control">
+                        <table>
+                            <thead><tr><th scope="col">Item</th><th scope="col">Recorded value</th></tr></thead>
+                            <tbody>
+                                <tr><td>Knowledge base ID</td><td>KB-INFRA-BC-001</td></tr>
+                                <tr><td>Document type</td><td>General Technical Procedure</td></tr>
+                                <tr><td>Revision</td><td>1.0</td></tr>
+                                <tr><td>Last reviewed</td><td>August 2026</td></tr>
+                                <tr><td>Classification</td><td>Internal Use</td></tr>
+                                <tr><td>Owner</td><td>Infrastructure / Application Support</td></tr>
+                                <tr><td>Applies to</td><td>Windows Server systems hosting or supporting on-premises Dynamics NAV or Business Central components</td></tr>
+                                <tr><td>Audience</td><td>System administrators, infrastructure engineers, and application support</td></tr>
+                                <tr><td>Review cycle</td><td>After a major change to Windows Server, authentication, or the application platform</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Before the server leaves the domain, record which services are running and verify that an authorized user can sign in. Use that baseline after the restart to check which functions still depend on domain accounts or resources.</p>
+                    <button type="button" id="print-runbook" class="rr-print" hidden>Print runbook</button>
+                </section>
+                <!-- PROCEDURE_CONTENT -->
+                <a class="back-link" href="#reader">Back to volume contents <span aria-hidden="true">↑</span></a>
+            </div>
+        </div>
+    </main>
+    <footer><p>&copy; 2026 Jazper Kyle Abogne. All rights reserved.</p></footer>
+</body>
+</html>

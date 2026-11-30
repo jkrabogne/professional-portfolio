@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Windows Server domain removal and post-change validation for Dynamics NAV and Business Central. Technical Knowledge Base, Volume 02.">
+    <title>Windows Server Domain Removal · Volume 02 | JKA.dev</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="reader.css">
+    <script src="app.js" defer></script>
+    <script src="reader.js" defer></script>
+</head>
+<body class="runbook-page" id="top">
+    <a class="skip-link" href="#reader">Skip to the runbook</a>
+    <nav class="portfolio-nav" aria-label="Portfolio">
+        <a class="logo" href="../../index.html#home">JKA.dev</a>
+        <div>
+            <a href="../../index.html#home">Home</a>
+            <a href="../../index.html#updates">Updates</a>
+            <a href="../../index.html#about">About</a>
+            <a href="../../index.html#skills">Skills</a>
+            <a href="../../index.html#projects">Projects</a>
+            <a class="current-area" href="../../index.html#runbooks">Runbooks</a>
+            <a href="../../index.html#contact">Contact</a>
+        </div>
+    </nav>
+    <main>
+        <header class="hero runbook-hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="book-meta">
+                        <a href="../../index.html#runbooks">Runbooks</a>
+                        <span aria-hidden="true">/</span>
+                        <span>Volume 02</span>
+                    </div>
+                    <h1>Windows Server domain removal and NAV / BC validation<br>Execution Runbook</h1>
+                    <p class="hero-deck">Move a Windows Server from Active Directory to a workgroup, then check Dynamics NAV and Business Central services, database connectivity, and user sign-in against the pre-change baseline.</p>
+                    <p class="issue-line"><time datetime="2026-08">Reviewed August 2026</time><span aria-hidden="true">·</span>Revision 1.0<span aria-hidden="true">·</span>Internal Use</p>
+                    <div class="hero-links">
+                        <a class="button" href="#procedure">Read procedure <span aria-hidden="true">↓</span></a>
+                        <a class="text-link" href="#checklist">View checklist <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <figure class="terminal">
+                    <figcaption>
+                        <span class="terminal-label"><b aria-hidden="true">&gt;_</b> Windows PowerShell</span>
+                        <a href="#phase-infrastructure">Membership check <span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                    <div class="terminal-body">
+                        <div class="terminal-command"><span aria-hidden="true">PS&gt; </span>Get-CimInstance Win32_ComputerSystem |<br>&nbsp;&nbsp;&nbsp;&nbsp;Select-Object Name, Domain, PartOfDomain, Workgroup</div>
+                        <samp><span>=== EXPECTED AFTER RESTART ===</span>
+Name         : &lt;SERVER_NAME&gt;
+Domain       : WORKGROUP
+PartOfDomain : False
+Workgroup    : WORKGROUP</samp>
+                    </div>
+                </figure>
+            </div>
+        </header>
+
+        <div class="reader-layout" id="reader" tabindex="-1">
+            <aside class="contents-rail">
+                <details class="chapter-menu" open>
+                    <summary>Volume contents</summary>
+                    <ol aria-label="Runbook chapters">
+                        <li><a href="#overview"><span>01</span>Document control</a></li>
+                        <li><a href="#procedure"><span>02</span>Domain removal procedure</a></li>
+                        <li><a href="#reference"><span>03</span>Technical reference</a></li>
+                        <li><a href="#commands"><span>04</span>PowerShell commands</a></li>
+                        <li><a href="#checklist"><span>05</span>Completion checklist</a></li>
+                        <li><a href="#change-record"><span>06</span>Change record</a></li>
+                    </ol>
+                </details>
+            </aside>
+            <div class="chapter-list">
+                <section class="chapter" id="overview" aria-labelledby="overview-heading">
+                    <h2 id="overview-heading"><span class="chapter-number">01</span>Document control and scope</h2>
+                    <details class="cover-notes">
+                        <summary>Original cover notes</summary>
+                        <p><strong>Removing a Windows Server from an Active Directory Domain</strong></p>
+                        <p>Post-change validation for Microsoft Dynamics NAV / Business Central services, user access, and legacy Windows identity references.</p>
+                    </details>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Document control">
+                        <table>
+                            <thead><tr><th scope="col">Item</th><th scope="col">Recorded value</th></tr></thead>
+                            <tbody>
+                                <tr><td>Knowledge base ID</td><td>KB-INFRA-BC-001</td></tr>
+                                <tr><td>Document type</td><td>General Technical Procedure</td></tr>
+                                <tr><td>Revision</td><td>1.0</td></tr>
+                                <tr><td>Last reviewed</td><td>August 2026</td></tr>
+                                <tr><td>Classification</td><td>Internal Use</td></tr>
+                                <tr><td>Owner</td><td>Infrastructure / Application Support</td></tr>
+                                <tr><td>Applies to</td><td>Windows Server systems hosting or supporting on-premises Dynamics NAV or Business Central components</td></tr>
+                                <tr><td>Audience</td><td>System administrators, infrastructure engineers, and application support</td></tr>
+                                <tr><td>Review cycle</td><td>After a major change to Windows Server, authentication, or the application platform</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Before the server leaves the domain, record which services are running and verify that an authorized user can sign in. Use that baseline after the restart to check which functions still depend on domain accounts or resources.</p>
+                    <button type="button" id="print-runbook" class="rr-print" hidden>Print runbook</button>
+                </section>
+                <section class="chapter" id="procedure" aria-labelledby="procedure-title">
+    <h2 id="procedure-title"><span class="chapter-number">02</span> Domain removal procedure</h2>
+    <details class="entry" id="phase-prepare">
+      <summary>
+        <span class="entry-id">Phase 1</span>
+        <span class="entry-title">Prepare the change</span>
+      </summary>
+      <div class="entry-body">
+        <p>Confirm who can recover the server, what must be backed up, and when the change is authorized.</p>
+        <p class="source-note">Source pp. 3–4</p>
+        <h3>Establish access and ownership</h3>
+    <p>Schedule an approved maintenance window and record the change. Assign an application owner or tester to validate access after the restart.</p>
+    <ul><li>Test interactive and remote sign-in with an authorized local administrator or recovery account. If the only usable login is a domain account, stop and establish local access.</li>
+<li>Confirm access to an authorized domain account with permission to unjoin the server. Verify console or out-of-band access where available.</li>
+<li>Confirm the rollback owner, credentials, recovery method, and estimated recovery time.</li></ul>
+    
+    
+<h3>Prepare recovery points</h3>
+    
+    <ul><li>Complete and verify the approved server recovery point and application-consistent SQL database backups.</li>
+<li>Record NAV / Business Central instance configuration and service settings, plus IIS configuration where the server hosts web components.</li>
+<li>Document service accounts, tasks, certificates, bindings, firewall rules, DNS settings, and integration endpoints.</li>
+<li>A VM snapshot may supplement the approved recovery plan. Follow the standard server and database recovery process.</li></ul>
+    
+    
+<h3>Environment worksheet</h3>
+    
+    
+    
+    
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Environment worksheet">
+      <table><thead><tr><th scope="col">Item</th>
+<th scope="col">Value to record</th></tr></thead>
+      <tbody><tr><td>Server name</td>
+<td>&lt;SERVER_NAME&gt;</td></tr>
+<tr><td>Current domain</td>
+<td>&lt;DOMAIN_FQDN&gt;</td></tr>
+<tr><td>Target workgroup</td>
+<td>WORKGROUP or the approved workgroup name</td></tr>
+<tr><td>Local recovery account</td>
+<td>&lt;SERVER_NAME&gt;\&lt;LOCAL_ADMIN&gt;</td></tr>
+<tr><td>NAV / BC service instances</td>
+<td>&lt;INSTANCE_LIST&gt;</td></tr>
+<tr><td>Database server and database</td>
+<td>&lt;SQL_SERVER&gt; / &lt;DATABASE_NAME&gt;</td></tr>
+<tr><td>Application URL</td>
+<td>&lt;APPLICATION_URL&gt;</td></tr>
+<tr><td>Maintenance window</td>
+<td>&lt;START_TIME&gt; to &lt;END_TIME&gt;</td></tr>
+<tr><td>Rollback owner</td>
+<td>&lt;NAME_OR_TEAM&gt;</td></tr></tbody></table>
+    </div>
+      </div>
+    </details>
+<details class="entry" id="phase-baseline">
+      <summary>
+        <span class="entry-id">Phase 2</span>
+        <span class="entry-title">Capture the baseline</span>
+      </summary>
+      <div class="entry-body">
+        <p>Record domain membership, expected service states, dependencies, and a working application sign-in.</p>
+        <p class="source-note">Source pp. 5–6</p>
+        <h3>Verify the local security context</h3>
+    <p>Open Windows PowerShell as administrator. Confirm that the account resolves to the intended &lt;SERVER_NAME&gt;\&lt;USERNAME&gt;.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>whoami</code></pre>
+    
+<h3>Record domain membership</h3>
+    <p>Record the computer name and current domain. A domain-joined server should report PartOfDomain as True. The Workgroup field can be blank.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_ComputerSystem |
+    Select-Object Name, Domain, PartOfDomain, Workgroup</code></pre>
+    
+<h3>Record the expected state of each instance</h3>
+    <p>Record intentionally Running and Stopped instances so the post-restart comparison reflects the expected state of each service.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, DisplayName, Status, StartType</code></pre>
+    
+<h3>Review service logon accounts</h3>
+    <p>Check each StartName. A DOMAIN\Account identity may lose authentication or access to downstream resources after the unjoin.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, StartName, State, StartMode</code></pre>
+    
+<h3>Inventory other domain dependencies</h3>
+    
+    <ul><li>Review Task Scheduler accounts, stored credentials, and IIS application pool identities.</li>
+<li>Review SQL services, SQL Agent proxies, linked servers, and Windows-authenticated database connections.</li>
+<li>Identify UNC paths, shares, printers, backup repositories, and integration drop folders.</li>
+<li>Record certificates, service principal names, and settings supplied through Group Policy.</li>
+<li>Check dependencies in monitoring, antivirus, patching, remote management, and privileged access tools.</li></ul>
+    
+    
+<h3>Capture application evidence</h3>
+    <p>Record the URL, instance, database, and authentication method. Sign in as an authorized user, open a read-only inquiry, and record any existing warnings.</p>
+    
+    
+    
+      </div>
+    </details>
+<details class="entry" id="phase-unjoin">
+      <summary>
+        <span class="entry-id">Phase 3</span>
+        <span class="entry-title">Remove the server from the domain</span>
+      </summary>
+      <div class="entry-body">
+        <p>Use the tested local account during the approved window and plan for the remote session to disconnect.</p>
+        <p class="source-note">Source p. 6</p>
+        <h3>Confirm readiness for the restart</h3>
+    <p>Sign in with the tested local administrator or recovery account. Open an elevated Windows PowerShell session and confirm the account with whoami. Verify that the maintenance window is active, required business activity has stopped, and stakeholders are ready.</p>
+    
+    
+    
+<h3>Unjoin with an authorized credential</h3>
+    <p>The example prompts securely for domain credentials and restarts the server. Close administrative tools first. Keep passwords out of scripts, chat, screenshots, and change records.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Remove-Computer -UnjoinDomainCredential (Get-Credential) -PassThru -Force -Restart</code></pre>
+    
+<h3>When the restart requires separate confirmation</h3>
+    <p>Omit -Restart, review the unjoin result, and restart through the approved method. The membership change takes effect after the reboot.</p>
+    
+    
+    
+      </div>
+    </details>
+<details class="entry" id="phase-infrastructure">
+      <summary>
+        <span class="entry-id">Phase 4</span>
+        <span class="entry-title">Verify the workgroup and network</span>
+      </summary>
+      <div class="entry-body">
+        <p>Reconnect locally, verify the membership change, and check connectivity and event logs across the reboot.</p>
+        <p class="source-note">Source pp. 6–7</p>
+        <h3>Reconnect and verify workgroup membership</h3>
+    <p>Wait for startup to complete and reconnect as &lt;SERVER_NAME&gt;\&lt;LOCAL_ADMIN&gt;. Run the same membership query used for the baseline.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_ComputerSystem |
+    Select-Object Name, Domain, PartOfDomain, Workgroup</code></pre>
+    
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Reconnect and verify workgroup membership">
+      <table><thead><tr><th scope="col">Field</th>
+<th scope="col">Expected after restart</th></tr></thead>
+      <tbody><tr><td>Name</td>
+<td>&lt;SERVER_NAME&gt;</td></tr>
+<tr><td>Domain</td>
+<td>WORKGROUP or the configured workgroup name</td></tr>
+<tr><td>PartOfDomain</td>
+<td>False</td></tr>
+<tr><td>Workgroup</td>
+<td>WORKGROUP or the configured workgroup name</td></tr></tbody></table>
+    </div>
+<h3>Test time, DNS, and endpoint reachability</h3>
+    <p>Use the actual SQL port and application endpoint values for this environment. Check the database and the API, web service, file-share, and integration dependencies identified before the change.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-Date
+Get-DnsClientServerAddress -AddressFamily IPv4
+Test-NetConnection &lt;SQL_SERVER&gt; -Port 1433
+Test-NetConnection &lt;APPLICATION_ENDPOINT&gt; -Port &lt;PORT&gt;</code></pre>
+    
+<h3>Review the reboot window</h3>
+    <p>Inspect System and Application logs for service logon, authentication, DNS, network, and application startup failures. The example queries the System log for the last 30 minutes. Adjust the window to cover the restart.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>$StartTime = (Get-Date).AddMinutes(-30)
+Get-WinEvent -FilterHashtable @{
+    LogName   = &#39;System&#39;
+    StartTime = $StartTime
+    Level     = 1,2,3
+} -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated, ProviderName, Id, LevelDisplayName, Message</code></pre>
+    
+      </div>
+    </details>
+<details class="entry" id="phase-application">
+      <summary>
+        <span class="entry-id">Phase 5</span>
+        <span class="entry-title">Validate NAV and Business Central</span>
+      </summary>
+      <div class="entry-body">
+        <p>Compare services against the baseline, then test the client, database, integrations, and representative user access.</p>
+        <p class="source-note">Source pp. 7–8</p>
+        <h3>Check service startup</h3>
+    <p>Check immediately after restart, then recheck after 60 seconds if an instance is still starting. Use the normal startup time for this environment when deciding to investigate.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, Status, StartType</code></pre>
+    
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Check service startup">
+      <table><thead><tr><th scope="col">Observed state</th>
+<th scope="col">Interpretation and action</th></tr></thead>
+      <tbody><tr><td>Running</td>
+<td>Startup has completed. Continue with client and application checks.</td></tr>
+<tr><td>StartPending</td>
+<td>Allow initialization time and recheck. Review application and event logs if the delay exceeds the baseline.</td></tr>
+<tr><td>Stopped, expected</td>
+<td>An intentionally stopped instance matches its baseline. Leave it in its expected state.</td></tr>
+<tr><td>Stopped, unexpected</td>
+<td>Check logon identity, dependencies, configuration, and event logs before starting the service manually.</td></tr></tbody></table>
+    </div>
+<h3>Inspect service logon and exit codes</h3>
+    <p>A former domain account may fail to authenticate. Use the approved service-account process for any credential changes. Substituting a local administrator as a workaround is outside that process.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, StartName, State, ExitCode, ServiceSpecificExitCode</code></pre>
+    
+<h3>Test the application path</h3>
+    
+    <ul><li>Open the expected web or Windows client and confirm the intended instance responds.</li>
+<li>Sign in with an authorized identity and open a read-only page to verify database access.</li>
+<li>Validate critical integrations, web services, scheduled processes, and background jobs where applicable.</li>
+<li>Compare results with the pre-change baseline and attach evidence to the change record.</li></ul>
+    
+    
+<h3>Validate Business Central user administration</h3>
+    
+    <ul><li>Open the Users page as an authorized administrator. Verify active users and their association with the intended authentication method.</li>
+<li>Where permitted, perform a controlled user creation or update test.</li>
+<li>Confirm permission sets and user groups and test sign-in with a representative non-administrator account.</li></ul>
+    
+    
+      </div>
+    </details>
+  </section>
+<section class="chapter" id="reference" aria-labelledby="reference-title">
+    <h2 id="reference-title"><span class="chapter-number">03</span> Technical reference</h2>
+    <details class="entry" id="ref-scope">
+      <summary>
+        <span class="entry-id">pp. 2–3</span>
+        <span class="entry-title">Scope and assumptions</span>
+      </summary>
+      <div class="entry-body">
+        <p>For Windows Server systems hosting or supporting Dynamics NAV or Business Central on premises.</p>
+        
+        <h3>Included work</h3>
+    <p>Capture membership and service baselines, remove the server from the domain, verify local and application access, investigate legacy SIDs, and plan rollback or a separate username cleanup.</p>
+    
+    
+    
+<h3>Outside this change</h3>
+    
+    <ul><li>Deleting Active Directory objects or migrating service accounts to local, group managed, or cloud identities.</li>
+<li>Redesigning SQL authentication or migrating databases.</li>
+<li>Changing Entra Connect, hybrid identity, tenant configuration, or federation.</li>
+<li>Installing application upgrades or cumulative updates.</li></ul>
+    
+    
+<h3>Assumptions</h3>
+    <p>The target server will no longer depend on the existing domain for authentication or name resolution. Production work requires an approved change, environment-specific testing, verified backups, authorized domain credentials, a tested recovery account, and an application tester.</p>
+    
+    
+    
+      </div>
+    </details>
+<details class="entry" id="ref-risks">
+      <summary>
+        <span class="entry-id">pp. 3–4</span>
+        <span class="entry-title">Risks and mitigations</span>
+      </summary>
+      <div class="entry-body">
+        <p>Windows membership, services, scheduled work, and application sign-in have distinct dependencies.</p>
+        
+        <h3>Dependency review</h3>
+    
+    
+    
+    
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Dependency review">
+      <table><thead><tr><th scope="col">Risk</th>
+<th scope="col">Potential effect</th>
+<th scope="col">Mitigation</th></tr></thead>
+      <tbody><tr><td>Loss of domain authentication</td>
+<td>Domain accounts may lose local or remote access.</td>
+<td>Test a local administrator account before the change.</td></tr>
+<tr><td>Service logon failure</td>
+<td>Services using domain accounts may fail at startup.</td>
+<td>Inventory Log On As identities and arrange approved reconfiguration in advance.</td></tr>
+<tr><td>Scheduled task failure</td>
+<td>Tasks using a domain identity may stop running.</td>
+<td>Review task identities and stored credentials.</td></tr>
+<tr><td>Network resource failure</td>
+<td>Shares, UNC paths, printers, or integrations may reject access.</td>
+<td>Identify domain resources and arrange replacement access.</td></tr>
+<tr><td>DNS or name resolution</td>
+<td>Application connections may fail.</td>
+<td>Record DNS settings and test endpoints after restart.</td></tr>
+<tr><td>Application access</td>
+<td>An instance may start while sign-in or integrations fail.</td>
+<td>Test the service, database, web client, and user sign-in.</td></tr>
+<tr><td>Unresolved Windows SIDs</td>
+<td>Legacy usernames may display as identifier strings.</td>
+<td>Check the active authentication method and access before cleanup.</td></tr></tbody></table>
+    </div>
+      </div>
+    </details>
+<details class="entry" id="ref-identity">
+      <summary>
+        <span class="entry-id">pp. 8–9</span>
+        <span class="entry-title">Legacy Windows SIDs and Entra ID</span>
+      </summary>
+      <div class="entry-body">
+        <p>Determine whether an unresolved Windows identity affects the active sign-in path.</p>
+        
+        <h3>Why a SID appears</h3>
+    <p>Windows stores a security identifier for each security principal. Resolving it to DOMAIN\User can require the old domain. A stored Windows reference may therefore display as S-1-5-21-&lt;DOMAIN_IDENTIFIER&gt;-&lt;RELATIVE_IDENTIFIER&gt;.</p>
+    
+    
+    
+<h3>When the display is cosmetic</h3>
+    <p>Confirm Entra ID provides authentication, the application record maps to the correct Entra identity, and the user can sign in with the expected company access and permission sets. Verify that the active flow does not use the legacy Windows User Name field.</p>
+    
+    
+    
+<h3>When to investigate</h3>
+    
+    <ul><li>The instance still requires Windows authentication or a user cannot sign in.</li>
+<li>A service, web service, task, or integration still uses the old domain identity.</li>
+<li>Duplicate records, conflicting mappings, or permissions assigned to obsolete records appear.</li></ul>
+    
+    
+<h3>Preserve identity evidence</h3>
+    <p>Map the record, confirm its authentication method, capture permissions, and test access before changing or deleting a SID-based entry.</p>
+    
+    
+    
+      </div>
+    </details>
+<details class="entry" id="ref-cleanup">
+      <summary>
+        <span class="entry-id">p. 9</span>
+        <span class="entry-title">Username standardization</span>
+      </summary>
+      <div class="entry-body">
+        <p>Schedule identity cleanup as a separately approved activity unless restoration requires an explicitly approved change.</p>
+        
+        <h3>Mapping worksheet</h3>
+    
+    <ul><li>Current Business Central username and display name</li>
+<li>Microsoft 365 / Entra email or UPN and Entra object ID where available</li>
+<li>Existing Windows User Name or SID</li>
+<li>Company access, permission sets, and groups</li>
+<li>Account status (active, disabled, duplicate, or proposed for removal)</li>
+<li>Approved standardized username and owner approval</li></ul>
+    
+    
+<h3>Controlled cleanup sequence</h3>
+    
+    <ul><li>Obtain the application owner’s approved mapping and match each record to its Entra identity.</li>
+<li>Identify duplicate, inactive, orphaned, and shared accounts. Export existing permission sets, groups, and company access.</li>
+<li>Confirm the naming convention and approved changes. Test first in a non-production or controlled environment where available.</li>
+<li>Verify representative sign-in and permissions, then apply approved production changes in the separate window.</li>
+<li>Retain the approved mapping and before-and-after evidence.</li></ul>
+    
+    
+      </div>
+    </details>
+<details class="entry" id="ref-troubleshooting">
+      <summary>
+        <span class="entry-id">pp. 9–10</span>
+        <span class="entry-title">Troubleshooting</span>
+      </summary>
+      <div class="entry-body">
+        <p>Match an observed symptom to its likely dependency and supporting checks.</p>
+        
+        <h3>Symptom guide</h3>
+    
+    
+    
+    
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Symptom guide">
+      <table><thead><tr><th scope="col">Symptom</th>
+<th scope="col">Likely cause</th>
+<th scope="col">Checks</th></tr></thead>
+      <tbody><tr><td>Cannot sign in after restart</td>
+<td>Former domain identity or incorrect local account syntax.</td>
+<td>Use &lt;SERVER_NAME&gt;\&lt;LOCAL_ADMIN&gt;. Verify the account is enabled and use console access if remote access fails.</td></tr>
+<tr><td>Remove-Computer returns access denied</td>
+<td>Session elevation, domain permissions, or domain connectivity.</td>
+<td>Verify elevation, authorized credentials, DNS, time, and domain controller connectivity.</td></tr>
+<tr><td>Service remains StartPending</td>
+<td>Slow initialization, database delay, certificate issue, or dependency timeout.</td>
+<td>Compare normal startup timing. Review NAV, Application, and System logs and test SQL and endpoints.</td></tr>
+<tr><td>NAV / BC service is stopped</td>
+<td>Service logon failure or a configuration dependency.</td>
+<td>Check StartName, logon events, configuration, database access, certificates, and dependent services.</td></tr>
+<tr><td>Web client unavailable while service runs</td>
+<td>IIS, URL ACL, certificate, firewall, or web component.</td>
+<td>Check IIS sites and pools, bindings, certificates, listening ports, and the application endpoint.</td></tr>
+<tr><td>Windows User Name shows a SID</td>
+<td>The former domain account name cannot be resolved.</td>
+<td>Verify Entra sign-in and the user mapping before considering cleanup.</td></tr>
+<tr><td>Entra user cannot sign in</td>
+<td>Identity mapping, tenant settings, token configuration, or permissions.</td>
+<td>Verify the Entra identity, application record, authentication settings, license, and permission assignments.</td></tr>
+<tr><td>Scheduled process stopped</td>
+<td>Task or service still uses a domain identity.</td>
+<td>Review Task Scheduler identities, service logon, stored credentials, and resource permissions.</td></tr></tbody></table>
+    </div>
+      </div>
+    </details>
+<details class="entry" id="ref-rollback">
+      <summary>
+        <span class="entry-id">p. 10</span>
+        <span class="entry-title">Rollback and domain rejoin</span>
+      </summary>
+      <div class="entry-body">
+        <p>The change owner authorizes reversal when critical functions cannot be restored within the outage window.</p>
+        
+        <h3>Prepare for rejoin</h3>
+    <p>Confirm working DNS, domain controller connectivity, authorized credentials, and a functional local administrator account.</p>
+    
+    
+    
+<h3>Example rejoin command</h3>
+    <p>Substitute the approved domain name. This command prompts for credentials and restarts the server.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Add-Computer -DomainName &#39;&lt;DOMAIN_FQDN&gt;&#39; -Credential (Get-Credential) -Restart</code></pre>
+    
+<h3>Revalidate after restart</h3>
+    <p>Check membership, Group Policy, service logon, tasks, application services, database connectivity, and user access. Review any permission or configuration changes made during troubleshooting.</p>
+    
+    
+    
+<h3>Restore through the approved recovery process</h3>
+    <p>Coordinate with database and application owners before reverting a transaction-processing server. Confirm database consistency, application configuration, and integrations after restoration.</p>
+    
+    
+    
+      </div>
+    </details>
+  </section>
+<section class="chapter" id="commands" aria-labelledby="commands-title">
+    <h2 id="commands-title"><span class="chapter-number">04</span> PowerShell commands</h2>
+    <details class="entry" id="powershell-examples">
+    <summary><span class="entry-id">Appendix A</span><span class="entry-title">PowerShell examples (8)</span></summary>
+    <div class="entry-body"><h3>Confirm current account</h3>
+    <p>Confirm the expected tested local account.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>whoami</code></pre>
+    
+<h3>Check domain or workgroup state</h3>
+    <p>Compare computer name, domain, membership flag, and workgroup before and after restart.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_ComputerSystem |
+    Select-Object Name, Domain, PartOfDomain, Workgroup</code></pre>
+    
+<h3>List NAV services</h3>
+    <p>Compare each instance with its recorded baseline.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, Status, StartType</code></pre>
+    
+<h3>Review NAV service identities</h3>
+    <p>Review domain identities that may lose authentication after the change.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Get-CimInstance Win32_Service |
+    Where-Object { $_.Name -like &#39;*DynamicsNav*&#39; } |
+    Select-Object Name, StartName, State, StartMode</code></pre>
+    
+<h3>Remove server from domain</h3>
+    <p>Prompts for an authorized domain credential and restarts the server. Use the approved maintenance window.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Remove-Computer -UnjoinDomainCredential (Get-Credential) -PassThru -Force -Restart</code></pre>
+    
+<h3>Rejoin server to domain</h3>
+    <p>For an authorized rollback. Substitute the domain, verify DNS and domain controller access, and plan for restart.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Add-Computer -DomainName &#39;&lt;DOMAIN_FQDN&gt;&#39; -Credential (Get-Credential) -Restart</code></pre>
+    
+<h3>Test SQL connectivity</h3>
+    <p>Replace the target and use the actual SQL port for the environment.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>Test-NetConnection &lt;SQL_SERVER&gt; -Port 1433</code></pre>
+    
+<h3>Review recent system events</h3>
+    <p>Adjust the time window to cover the reboot. Review Application logs as well.</p>
+    
+    <pre tabindex="0" aria-label="PowerShell example"><code>$StartTime = (Get-Date).AddMinutes(-30)
+Get-WinEvent -FilterHashtable @{
+    LogName   = &#39;System&#39;
+    StartTime = $StartTime
+    Level     = 1,2,3
+} -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated, ProviderName, Id, LevelDisplayName, Message</code></pre>
+    </div>
+  </details>
+  </section>
+<section class="chapter" id="checklist" aria-labelledby="checklist-title">
+    <h2 id="checklist-title"><span class="chapter-number">05</span> Completion checklist</h2>
+    <output class="rr-count" aria-live="polite" data-rr-counter hidden>0 of 16 checked</output>
+  <fieldset class="rr-checks" aria-labelledby="checklist-title" data-rr-key="KB-INFRA-BC-001-1.0">
+    <label class="rr-check"><input type="checkbox" autocomplete="off"><span>Confirm the approved change and maintenance window.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Test local administrator sign-in before domain removal.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Confirm domain credentials and out-of-band access.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Complete required server, SQL database, and application backups.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Record domain membership and the NAV / BC service baseline.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Review service accounts, scheduled tasks, IIS identities, and network dependencies.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Remove the server from the domain and restart it.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Confirm post-change workgroup membership.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Validate time, DNS, SQL connectivity, and required endpoints.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Confirm required NAV / BC services match their expected state.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Test application sign-in and read-only functionality.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Validate user administration and representative user sign-in.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Assess and document legacy SID-based entries.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Assign any username cleanup to a separate approved activity.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Review event logs and attach evidence to the change record.</span></label>
+<label class="rr-check"><input type="checkbox" autocomplete="off"><span>Inform stakeholders of the final status and outstanding actions.</span></label>
+  </fieldset>
+  </section>
+<section class="chapter" id="change-record" aria-labelledby="change-record-title">
+    <h2 id="change-record-title"><span class="chapter-number">06</span> Change record</h2>
+    <button class="rr-print" type="button" data-rr-print hidden>Print blank record</button>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Blank change record">
+      <table class="rr-record">
+        <thead><tr><th scope="col">Record field</th><th scope="col">Entry</th></tr></thead>
+        <tbody><tr><th scope="row">Change reference</th><td></td></tr>
+<tr><th scope="row">Server name</th><td></td></tr>
+<tr><th scope="row">Original domain</th><td></td></tr>
+<tr><th scope="row">Target workgroup</th><td></td></tr>
+<tr><th scope="row">Execution date and time</th><td></td></tr>
+<tr><th scope="row">Executed by</th><td></td></tr>
+<tr><th scope="row">Local recovery account tested</th><td></td></tr>
+<tr><th scope="row">Backup references</th><td></td></tr>
+<tr><th scope="row">Pre-change NAV / BC service state</th><td></td></tr>
+<tr><th scope="row">Post-change NAV / BC service state</th><td></td></tr>
+<tr><th scope="row">Application validation result</th><td></td></tr>
+<tr><th scope="row">User sign-in validation result</th><td></td></tr>
+<tr><th scope="row">Issues encountered</th><td></td></tr>
+<tr><th scope="row">Resolution or rollback action</th><td></td></tr>
+<tr><th scope="row">Outstanding follow-up</th><td></td></tr>
+<tr><th scope="row">Approver / closure confirmation</th><td></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+                <a class="back-link" href="#reader">Back to volume contents <span aria-hidden="true">↑</span></a>
+            </div>
+        </div>
+    </main>
+    <footer><p>&copy; 2026 Jazper Kyle Abogne. All rights reserved.</p></footer>
+</body>
+</html>
