@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A Windows Server Core lab runbook documenting 21 PowerShell remoting and remote editing events, with commands, console output, and screenshot evidence.">
+    <title>Daily Technical Execution Runbook · Volume 01 | JKA.dev</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/runbook.css">
+    <script src="js/runbook.js" defer></script>
+</head>
+<body class="runbook-page">
+    <a class="skip-link" href="#reader">Skip to the runbook</a>
+    <nav class="portfolio-nav" aria-label="Portfolio">
+        <a class="logo" href="index.html#home">JKA.dev</a>
+        <div>
+            <a href="index.html#home">Home</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#skills">Skills</a>
+            <a href="index.html#projects">Projects</a>
+            <a class="current-area" href="index.html#runbooks">Runbooks</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </nav>
+    <main>
+        <header class="hero runbook-hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="book-meta">
+                        <a href="index.html#runbooks">Runbooks</a>
+                        <span aria-hidden="true">/</span>
+                        <span>Volume 01</span>
+                    </div>
+                    <h1>PowerShell remoting from Windows 11 to Windows Server Core<br>Execution Runbook</h1>
+                    <p class="hero-deck">Troubleshooting PowerShell remoting from Windows 11 to Windows Server Core, from the first failed connection to a verified remote script edit.</p>
+                    <p class="issue-line"><time datetime="2026-11-17">17 November 2026</time><span aria-hidden="true">·</span>Revision 1.0</p>
+                    <div class="hero-links">
+                        <a class="button" href="#section-04">Read execution log <span aria-hidden="true">↓</span></a>
+                        <a class="text-link" href="#section-08">View screenshots <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <figure class="terminal">
+                    <figcaption><span class="terminal-label"><b aria-hidden="true">&gt;_</b> PowerShell ISE</span><a href="#e-021" aria-label="Read final verification event E-021">E-021 <span aria-hidden="true">↗</span></a></figcaption>
+                    <div class="terminal-body">
+                        <div class="terminal-command"><span aria-hidden="true">PS&gt; </span>&amp; &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</div>
+                        <samp><span>=== REMOTE SCRIPT TEST ===</span>
+Computer: WIN-25SIQLSIHE7
+PowerShell: 5.1.14393.5582
+
+Remote script executed successfully.
+Remote editing and saving verified.</samp>
+                    </div>
+                </figure>
+            </div>
+        </header>
+
+        <div class="reader-layout" id="reader" tabindex="-1">
+            <aside class="contents-rail">
+                <details class="chapter-menu" open>
+                    <summary>Volume contents</summary>
+                    <ol aria-label="Runbook chapters">
+                        <li><a href="#section-01"><span>01</span>Document control</a></li>
+                        <li><a href="#section-02"><span>02</span>Contents</a></li>
+                        <li><a href="#section-03"><span>03</span>Lab environment</a></li>
+                        <li><a href="#section-04"><span>04</span>Daily execution log</a></li>
+                        <li><a href="#section-05"><span>05</span>PowerShell archive</a></li>
+                        <li><a href="#section-06"><span>06</span>Errors &amp; troubleshooting</a></li>
+                        <li><a href="#section-07"><span>07</span>Configuration changes</a></li>
+                        <li><a href="#section-08"><span>08</span>Screenshot evidence</a></li>
+                        <li><a href="#section-09"><span>09</span>Activity timeline</a></li>
+                        <li><a href="#section-10"><span>10</span>Completeness audit</a></li>
+                        <li><a href="#section-11"><span>11</span>Outstanding items</a></li>
+                        <li><a href="#section-12"><span>12</span>Earlier conversations</a></li>
+                        <li><a href="#section-13"><span>13</span>Integrity report</a></li>
+                    </ol>
+                </details>
+            </aside>
+            <div class="chapter-list">
+<section class="chapter" id="section-01">
+<h2><span class="chapter-number">01</span> Document control and source integrity</h2>
+<details class="cover-notes">
+<summary>Original cover notes</summary>
+<p>Technical operations record · Volume 01 · Evidence-based chronology · November 17, 2026</p>
+<p>Windows Server Core · VMware VMnet8 NAT · WinRM / WSMan · PowerShell Remoting · PowerShell ISE / PSEdit</p>
+<p><strong>Coverage:</strong> the complete currently visible remote PowerShell ISE troubleshooting and verification thread.</p>
+<p><strong>Integrity statement:</strong> No claim of exhaustive coverage of inaccessible historical conversations.</p>
+<p><strong>Document revision:</strong> 1.0 · <strong>Date:</strong> 2026-11-17 · <strong>Timezone:</strong> Asia/Manila (UTC+08:00)</p>
+<p><strong>Classification:</strong> personal technical laboratory record. No passwords or secrets reproduced.</p>
+</details>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Document control and source integrity"><table>
+<thead>
+<tr>
+<th scope="col">Item</th>
+<th scope="col">Recorded value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document</td>
+<td>Daily Technical Execution Runbook — Volume 01</td>
+</tr>
+<tr>
+<td>Issue date</td>
+<td>2026-11-17</td>
+</tr>
+<tr>
+<td>Revision</td>
+<td>1.0 (first evidence edition)</td>
+</tr>
+<tr>
+<td>Authoring basis</td>
+<td>Chat-supplied commands, outputs and screenshots + provided runbook specification</td>
+</tr>
+<tr>
+<td>Timezone</td>
+<td>Asia/Manila (UTC+08:00)</td>
+</tr>
+<tr>
+<td>Execution timestamps</td>
+<td>TIMESTAMP UNAVAILABLE at event level</td>
+</tr>
+<tr>
+<td>Coverage guarantee</td>
+<td>Full capture of <a href="#e-001">E-001</a> through <a href="#e-021">E-021</a> as visible in current conversation; incomplete coverage of other chats</td>
+</tr>
+<tr>
+<td>Password/token handling</td>
+<td>No plaintext password or token included; user credentials were entered via Get-Credential prompt</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-1-1">1.1 Revision history</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="1.1 Revision history"><table>
+<thead>
+<tr>
+<th scope="col">Version</th>
+<th scope="col">Date</th>
+<th scope="col">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>2026-11-17</td>
+<td>Initial chronological record; 21 evidence events; 5 screenshots; commands, execution outputs, and controls.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-1-2">1.2 Scope and source inventory</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="1.2 Scope and source inventory"><table>
+<thead>
+<tr>
+<th scope="col">Source ID</th>
+<th scope="col">Source</th>
+<th scope="col">Accessibility / quality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRC-001</td>
+<td>Present ChatGPT conversation: Remote PowerShell ISE on Windows Server Core</td>
+<td>Visible message text, code blocks, user-pasted console outputs, 5 screenshot images. Primary evidence source.</td>
+</tr>
+<tr>
+<td>SRC-002</td>
+<td>Pasted text(20261117-151218).txt</td>
+<td>Full specification provided; not a technical activity transcript.</td>
+</tr>
+<tr>
+<td>SRC-003</td>
+<td>Referenced earlier technical chats</td>
+<td>Only partial recollections/topic references accessible. FULL TRANSCRIPTS INACCESSIBLE.</td>
+</tr>
+<tr>
+<td><a href="#s-001">S-001</a> to <a href="#s-005">S-005</a></td>
+<td>User-uploaded screenshots from this chat</td>
+<td>Five PNG images physically available; embedded in Section 8.</td>
+</tr>
+</tbody>
+</table></div>
+<p class="source-note"><strong>Evidence policy:</strong> command text and terminal output quoted in <a href="#e-001">E-001</a> through <a href="#e-018">E-018</a> and <a href="#e-020">E-020</a> to <a href="#e-021">E-021</a> came from the visible exchange. <a href="#e-019">E-019</a> contains screenshot-only evidence; its output excerpt is explicitly labeled as a description, not a verbatim export. If an output is absent, no successful execution is inferred. Exact execution times are not proven.</p>
+<h3 id="section-1-3">1.3 Source-access limitations</h3>
+<p>This environment does not expose a complete export of every historical ChatGPT conversation. Conversation context can reveal topic titles, dates, and selected facts, but cannot reliably supply every original command, complete output, or screenshot from those chats. The material below is therefore a complete evidence-based runbook for the currently visible remote-ISE thread, NOT a complete runbook of all historical conversations. Historical leads appear in Section 12, marked SOURCE INACCESSIBLE. Do not treat that section as an execution transcript.</p>
+</section>
+<section class="chapter" id="section-02">
+<h2><span class="chapter-number">02</span> Navigation / contents</h2>
+<ol class="contents-list">
+<li><a href="#section-01">Document control and source integrity</a></li>
+<li><a href="#section-02">Navigation / contents</a></li>
+<li><a href="#section-03">Environment and system inventory</a></li>
+<li><a href="#section-04">Daily execution runbook</a></li>
+<li><a href="#section-05">Complete PowerShell script archive</a></li>
+<li><a href="#section-06">Errors and troubleshooting</a></li>
+<li><a href="#section-07">Configuration changes and decisions</a></li>
+<li><a href="#section-08">Screenshot evidence</a></li>
+<li><a href="#section-09">Chronological activity timeline</a></li>
+<li><a href="#section-10">Completeness audit</a></li>
+<li><a href="#section-11">Outstanding items</a></li>
+<li><a href="#section-12">Earlier-conversation inventory</a></li>
+<li><a href="#section-13">Final integrity report</a></li>
+</ol>
+</section>
+<section class="chapter" id="section-03">
+<h2><span class="chapter-number">03</span> Environment and system inventory</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Environment and system inventory"><table>
+<thead>
+<tr>
+<th scope="col">System / component</th>
+<th scope="col">Evidence-verified configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 11 client</td>
+<td>Prompt observed: PS C:\Users\Dell or PS C:\Windows\system32; Windows PowerShell 5.1.26100.9818; local WinRM manual startup; stopped before <a href="#e-006">E-006</a> then running.</td>
+</tr>
+<tr>
+<td>Windows 11 Wi-Fi</td>
+<td>InterfaceAlias Wi-Fi; source IP 192.168.1.149; 192.168.1.132 unreachable during first probe.</td>
+</tr>
+<tr>
+<td>VMware NAT adapter</td>
+<td>VMware Network Adapter VMnet8; source IP 192.168.65.1.</td>
+</tr>
+<tr>
+<td>Server Core guest</td>
+<td>Hostname WIN-25SIQLSIHE7; Microsoft Windows Server 2016 Datacenter, version 10.0.14393, build 14393.</td>
+</tr>
+<tr>
+<td>Remote IP and WinRM endpoint</td>
+<td>192.168.65.132; TCP 5985 reachable; Test-WSMan product Microsoft Corporation, WSMan stack 3.0.</td>
+</tr>
+<tr>
+<td>Remote PowerShell</td>
+<td>Windows PowerShell 5.1.14393.5582.</td>
+</tr>
+<tr>
+<td>VM CPU</td>
+<td>CIM returned 2 Win32_Processor objects, 1 core/1 logical processor each; reported i5-1145G7 model.</td>
+</tr>
+<tr>
+<td>VM RAM</td>
+<td>2 GB (rounded via TotalPhysicalMemory / 1GB, 2 decimal places).</td>
+</tr>
+<tr>
+<td>Client TrustedHosts</td>
+<td>Initially path inaccessible, then empty after service start, then exactly 192.168.65.132.</td>
+</tr>
+<tr>
+<td>Files on server</td>
+<td>C:\Users\Administrator\Documents\ISE-Remote-Test.ps1; ISE-Remote-Edit-Test.ps1</td>
+</tr>
+<tr>
+<td>Passwords</td>
+<td>NOT CAPTURED IN SOURCE; credential prompt used.</td>
+</tr>
+<tr>
+<td>VM disk, static IP config, VM display option</td>
+<td>NOT CAPTURED IN THIS SOURCE THREAD; do not infer from other conversations.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="chapter" id="section-04">
+<h2><span class="chapter-number">04</span> Daily technical execution runbook — Tuesday, 17 November 2026</h2>
+<p>Day: Tuesday  •  Timezone: Asia/Manila (UTC+08:00)  •  Event times: TIMESTAMP UNAVAILABLE (message order preserved). Source conversation: currently visible Remote PowerShell ISE / Windows Server Core thread. Technical areas: Windows Server Core, Windows 11, VMware networking, WinRM, WSMan, TrustedHosts, PowerShell 5.1, ISE, PSEdit, CIM, file editing, recursion troubleshooting.</p>
+<details class="entry" id="e-001">
+<summary><span class="entry-id">E-001</span><span class="entry-title">Initial PowerShell Remoting connection fails</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-001">E-001</a>  |  Status: Failed with error</p>
+<p><strong>Objective:</strong> Connect to Windows Server Core using PowerShell Remoting.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Enter-PSSession -ComputerName 192.168.1.132 -Credential Administrator</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>PS C:\Users\Dell&gt; Enter-PSSession -ComputerName 192.168.1.132 -Credential Administrator
+Enter-PSSession : Connecting to remote server 192.168.1.132 failed with the following error message : The WinRM client cannot process the request. If the authentication scheme is different 
+from Kerberos, or if the client computer is not joined to a domain, then HTTPS transport must be used or the destination machine must be added to the TrustedHosts configuration setting. Use 
+winrm.cmd to configure TrustedHosts. Note that computers in the TrustedHosts list might not be authenticated. You can get more information by running the following command: winrm 
+help config. For more information, see the about_Remote_Troubleshooting Help topic.
+At line:1 char:1
++ Enter-PSSession -ComputerName 192.168.1.132 -Credential Administrator
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (192.168.1.132:String) [Enter-PSSession], PSRemotingTransportException
+    + FullyQualifiedErrorId : CreateRemoteRunspaceFailed
+ 
+PS C:\Users\Dell&gt;</code></pre>
+<p><strong>Technical interpretation:</strong> Initial IP-based remoting failed with WinRM client authentication / TrustedHosts guidance. Subsequent networking tests showed 192.168.1.132 was unreachable; this message alone did not establish server reachability.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-002">E-002</a></p>
+</div></details>
+<details class="entry" id="e-002">
+<summary><span class="entry-id">E-002</span><span class="entry-title">First connectivity diagnostic — Wi-Fi network address</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-002">E-002</a>  |  Status: Executed with errors</p>
+<p><strong>Objective:</strong> Determine whether the originally targeted IP responds to TCP 5985 and WinRM; inspect local TrustedHosts.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.1.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.1.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== WINRM CONNECTIVITY TEST ===
+WARNING: TCP connect to (192.168.1.132 : 5985) failed
+WARNING: Ping to 192.168.1.132 failed with status: DestinationHostUnreachable
+ 
+ 
+ComputerName           : 192.168.1.132
+RemoteAddress          : 192.168.1.132
+RemotePort             : 5985
+InterfaceAlias         : Wi-Fi
+SourceAddress          : 192.168.1.149
+PingSucceeded          : False
+PingReplyDetails (RTT) : 0 ms
+TcpTestSucceeded       : False
+ 
+ 
+=== WINRM SERVICE TEST ===
+Test-WSMan : &lt;f:WSManFault xmlns:f=&quot;http://schemas.microsoft.com/wbem/wsman/1/wsmanfault&quot; Code=&quot;2150859046&quot; Machine=&quot;DESKTOP-7ELMITT&quot;&gt;&lt;f:Message&gt;WinRM cannot complete the operation. Verify 
+that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled and allows access from this 
+computer. By default, the WinRM firewall exception for public profiles limits access to remote computers within the same local subnet. &lt;/f:Message&gt;&lt;/f:WSManFault&gt;
+At line:7 char:1
++ Test-WSMan -ComputerName 192.168.1.132
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (192.168.1.132:String) [Test-WSMan], InvalidOperationException
+    + FullyQualifiedErrorId : WsManError,Microsoft.WSMan.Management.TestWSManCommand
+ 
+ 
+=== CURRENT TRUSTEDHOSTS ===
+Get-Item : Cannot find path &#x27;WSMan:\localhost\Client\TrustedHosts&#x27; because it does not exist.
+At line:11 char:1
++ Get-Item WSMan:\localhost\Client\TrustedHosts |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (WSMan:\localhost\Client\TrustedHosts:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand</code></pre>
+<p><strong>Technical interpretation:</strong> Host Wi-Fi source 192.168.1.149 cannot reach 192.168.1.132 on port 5985. Local WSMan TrustedHosts path unavailable. WinRM service state not yet checked.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-003">E-003</a></p>
+</div></details>
+<details class="entry" id="e-003">
+<summary><span class="entry-id">E-003</span><span class="entry-title">Second diagnostic — NAT port test with old IP mistakenly retained for WSMan</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-003">E-003</a>  |  Status: Executed; partial success and errors</p>
+<p><strong>Objective:</strong> Check the VMware NAT IP for TCP connectivity.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.65.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.1.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== WINRM CONNECTIVITY TEST ===
+ 
+ 
+ComputerName     : 192.168.65.132
+RemoteAddress    : 192.168.65.132
+RemotePort       : 5985
+InterfaceAlias   : VMware Network Adapter VMnet8
+SourceAddress    : 192.168.65.1
+TcpTestSucceeded : True
+ 
+ 
+=== WINRM SERVICE TEST ===
+Test-WSMan : &lt;f:WSManFault xmlns:f=&quot;http://schemas.microsoft.com/wbem/wsman/1/wsmanfault&quot; Code=&quot;2150859046&quot; Machine=&quot;DESKTOP-7ELMITT&quot;&gt;&lt;f:Message&gt;WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled and allows access from this computer. By default, the WinRM firewall exception for public profiles limits access to remote computers within the same local subnet. &lt;/f:Message&gt;&lt;/f:WSManFault&gt;
+At line:7 char:1
++ Test-WSMan -ComputerName 192.168.1.132
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (192.168.1.132:String) [Test-WSMan], InvalidOperationException
+    + FullyQualifiedErrorId : WsManError,Microsoft.WSMan.Management.TestWSManCommand
+ 
+ 
+=== CURRENT TRUSTEDHOSTS ===
+Get-Item : Cannot find path &#x27;WSMan:\localhost\Client\TrustedHosts&#x27; because it does not exist.
+At line:11 char:1
++ Get-Item WSMan:\localhost\Client\TrustedHosts |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (WSMan:\localhost\Client\TrustedHosts:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand</code></pre>
+<p><strong>Technical interpretation:</strong> TCP port 5985 is reachable at 192.168.65.132 via VMnet8 source 192.168.65.1. Test-WSMan still targeted 192.168.1.132; its failure does not characterize the NAT endpoint.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-004">E-004</a></p>
+</div></details>
+<details class="entry" id="e-004">
+<summary><span class="entry-id">E-004</span><span class="entry-title">Third diagnostic — NAT WinRM endpoint confirmed</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-004">E-004</a>  |  Status: Executed; transport verified, local configuration error</p>
+<p><strong>Objective:</strong> Repeat both network and WinRM service test using correct NAT IP.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.65.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.65.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== WINRM CONNECTIVITY TEST ===
+ 
+ 
+ComputerName     : 192.168.65.132
+RemoteAddress    : 192.168.65.132
+RemotePort       : 5985
+InterfaceAlias   : VMware Network Adapter VMnet8
+SourceAddress    : 192.168.65.1
+TcpTestSucceeded : True
+ 
+ 
+=== WINRM SERVICE TEST ===
+ 
+wsmid           : http://schemas.dmtf.org/wbem/wsman/identity/1/wsmanidentity.xsd
+lang            : 
+ProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd
+ProductVendor   : Microsoft Corporation
+ProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0
+ 
+ 
+=== CURRENT TRUSTEDHOSTS ===
+Get-Item : Cannot find path &#x27;WSMan:\localhost\Client\TrustedHosts&#x27; because it does not exist.
+At line:11 char:1
++ Get-Item WSMan:\localhost\Client\TrustedHosts |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (WSMan:\localhost\Client\TrustedHosts:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand</code></pre>
+<p><strong>Technical interpretation:</strong> Confirms TCP 5985 and WinRM WS-Management endpoint on 192.168.65.132; local TrustedHosts provider path still missing.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-005">E-005</a></p>
+</div></details>
+<details class="entry" id="e-005">
+<summary><span class="entry-id">E-005</span><span class="entry-title">Step 2 — local WinRM client diagnostics</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-005">E-005</a>  |  Status: Executed and verified (read-only)</p>
+<p><strong>Objective:</strong> Determine local WinRM service, module, provider, and TrustedHosts availability.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 2 - LOCAL WINRM CLIENT DIAGNOSTICS
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== POWERSHELL VERSION ===&quot; -ForegroundColor Cyan
+ 
+$PSVersionTable.PSVersion
+ 
+Write-Host &quot;`n=== LOCAL WINRM SERVICE ===&quot; -ForegroundColor Cyan
+ 
+Get-Service WinRM |
+    Select-Object Name, Status, StartType |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== WSMAN MODULE ===&quot; -ForegroundColor Cyan
+ 
+Get-Module -ListAvailable Microsoft.WSMan.Management |
+    Select-Object Name, Version
+ 
+Write-Host &quot;`n=== WSMAN PSDrive ===&quot; -ForegroundColor Cyan
+ 
+Get-PSDrive -Name WSMan -ErrorAction SilentlyContinue |
+    Format-List Name, Provider, Root
+ 
+Write-Host &quot;`n=== TRUSTEDHOSTS VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;) {
+    Get-Item &#x27;WSMan:\localhost\Client\TrustedHosts&#x27; |
+        Select-Object Name, Value
+}
+else {
+    Write-Host &quot;TrustedHosts path is unavailable.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== DIAGNOSTICS COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No system configuration was changed.&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== POWERSHELL VERSION ===
+ 
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      26100  9818    
+ 
+=== LOCAL WINRM SERVICE ===
+ 
+ 
+ 
+Name   Status StartType
+----   ------ ---------
+WinRM Stopped    Manual
+ 
+ 
+ 
+=== WSMAN MODULE ===
+ 
+ 
+=== WSMAN PSDrive ===
+Name                       Version
+----                       -------
+Microsoft.WSMan.Management 3.0.0.0
+ 
+ 
+ 
+ 
+Name     : WSMan
+Provider : Microsoft.WSMan.Management\WSMan
+Root     : 
+ 
+ 
+ 
+ 
+=== TRUSTEDHOSTS VERIFICATION ===
+TrustedHosts path is unavailable.
+ 
+=== DIAGNOSTICS COMPLETE ===
+No system configuration was changed.</code></pre>
+<p><strong>Technical interpretation:</strong> Local WinRM service was Stopped/Manual. Microsoft.WSMan.Management version 3.0.0.0 was available, WSMan provider PSDrive present, and TrustedHosts path inaccessible. The module-version output appears interleaved with later headings due to formatting.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-006">E-006</a></p>
+</div></details>
+<details class="entry" id="e-006">
+<summary><span class="entry-id">E-006</span><span class="entry-title">Step 3 — start WinRM service on Windows 11</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-006">E-006</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Start local service without changing startup configuration and inspect TrustedHosts.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 3 - START LOCAL WINRM SERVICE
+# Windows PowerShell 5.1
+# ============================================
+ 
+Write-Host &quot;`n=== STARTING WINRM ===&quot; -ForegroundColor Cyan
+ 
+try {
+    Start-Service -Name WinRM -ErrorAction Stop
+ 
+    Write-Host &quot;WinRM service started successfully.&quot; -ForegroundColor Green
+}
+catch {
+    Write-Host &quot;Unable to start WinRM: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== SERVICE STATUS ===&quot; -ForegroundColor Cyan
+ 
+Get-Service WinRM |
+    Select-Object Name, Status, StartType |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== TRUSTEDHOSTS VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+$TrustedHostsPath = &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;
+ 
+if (Test-Path $TrustedHostsPath) {
+    Get-Item $TrustedHostsPath |
+        Select-Object Name, Value |
+        Format-List
+}
+else {
+    Write-Host &quot;TrustedHosts remains unavailable.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== STEP 3 COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== STARTING WINRM ===
+WinRM service started successfully.
+ 
+=== SERVICE STATUS ===
+ 
+Name   Status StartType
+----   ------ ---------
+WinRM Running    Manual
+ 
+ 
+ 
+=== TRUSTEDHOSTS VERIFICATION ===
+ 
+ 
+Name  : TrustedHosts
+Value : 
+ 
+ 
+ 
+ 
+=== STEP 3 COMPLETE ===</code></pre>
+<p><strong>Technical interpretation:</strong> Starting local WinRM made the WSMan TrustedHosts path accessible. Startup type remained Manual and list was empty.</p>
+<p><strong>Observed configuration or file changes:</strong> Confirmed: local WinRM service state changed Stopped -&gt; Running. Startup type remained Manual. No server-side change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-007">E-007</a></p>
+</div></details>
+<details class="entry" id="e-007">
+<summary><span class="entry-id">E-007</span><span class="entry-title">Step 4 — add one VMware VM IP to TrustedHosts</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-007">E-007</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Add only the NAT Server Core address, preserving any existing TrustedHosts entries.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 4 - CONFIGURE TRUSTEDHOSTS
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ServerIP = &#x27;192.168.65.132&#x27;
+$TrustedHostsPath = &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+$CurrentHosts = (Get-Item $TrustedHostsPath).Value
+Write-Host &quot;Current: $CurrentHosts&quot;
+ 
+Write-Host &quot;`n=== ADDING SERVER CORE VM ===&quot; -ForegroundColor Cyan
+ 
+$ExistingHosts = @(
+    $CurrentHosts -split &#x27;,&#x27; |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ }
+)
+ 
+if ($ServerIP -in $ExistingHosts) {
+    Write-Host &quot;Server already exists in TrustedHosts.&quot;
+}
+else {
+    Set-Item -Path $TrustedHostsPath `
+        -Value $ServerIP `
+        -Concatenate `
+        -Force
+ 
+    Write-Host &quot;Server added successfully.&quot; -ForegroundColor Green
+}
+ 
+Write-Host &quot;`n=== UPDATED TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item $TrustedHostsPath |
+    Select-Object Name, Value |
+    Format-List
+ 
+Write-Host &quot;`n=== STEP 4 COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== CURRENT TRUSTEDHOSTS ===
+Current: 
+ 
+=== ADDING SERVER CORE VM ===
+Server added successfully.
+ 
+=== UPDATED TRUSTEDHOSTS ===
+ 
+ 
+Name  : TrustedHosts
+Value : 192.168.65.132
+ 
+ 
+ 
+ 
+=== STEP 4 COMPLETE ===</code></pre>
+<p><strong>Technical interpretation:</strong> TrustedHosts updated to the single address 192.168.65.132 and re-read successfully. Workgroup/IP-based WinRM authentication still to be tested.</p>
+<p><strong>Observed configuration or file changes:</strong> Confirmed: Windows 11 WSMan client TrustedHosts changed from empty to 192.168.65.132. This weakens independent server identity validation for that host; HTTPS with validated certificate is stronger.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-008">E-008</a></p>
+</div></details>
+<details class="entry" id="e-008">
+<summary><span class="entry-id">E-008</span><span class="entry-title">Step 5 — authenticated Enter-PSSession succeeds</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-008">E-008</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Authenticate to remote Server Core VM using a credential prompt.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Enter-PSSession -ComputerName 192.168.65.132 -Credential (Get-Credential)</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>PS C:\Windows\system32&gt; Enter-PSSession -ComputerName 192.168.65.132 -Credential (Get-Credential)
+cmdlet Get-Credential at command pipeline position 1
+Supply values for the following parameters:
+ 
+[192.168.65.132]: PS C:\Users\Administrator\Documents&gt;</code></pre>
+<p><strong>Technical interpretation:</strong> Remote shell prompt changed to [192.168.65.132]; credentials were accepted. Password is not present in source. No connection to 192.168.1.132 is implied.</p>
+<p><strong>Observed configuration or file changes:</strong> Confirmed ephemeral authenticated PowerShell remote session established. No permanent VM configuration change shown.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-009">E-009</a></p>
+</div></details>
+<details class="entry" id="e-009">
+<summary><span class="entry-id">E-009</span><span class="entry-title">Step 5 — remote server identity and OS validation</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-009">E-009</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Confirm machine name, PowerShell version and Windows Server edition/build.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>Write-Host &quot;`n=== REMOTE SERVER VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+hostname
+ 
+$PSVersionTable.PSVersion
+ 
+Get-CimInstance Win32_OperatingSystem |
+    Select-Object Caption, Version, BuildNumber
+ 
+Write-Host &quot;`n=== REMOTE SESSION VERIFIED ===&quot; -ForegroundColor Green</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== REMOTE SERVER VERIFICATION ===
+WIN-25SIQLSIHE7
+ 
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      14393  5582    
+ 
+Caption     : Microsoft Windows Server 2016 Datacenter
+Version     : 10.0.14393
+BuildNumber : 14393
+ 
+ 
+=== REMOTE SESSION VERIFIED ===</code></pre>
+<p><strong>Technical interpretation:</strong> Confirms WIN-25SIQLSIHE7, Windows Server 2016 Datacenter 10.0.14393 build 14393, Windows PowerShell 5.1.14393.5582. This is Datacenter, not the earlier intended Standard edition.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Source note:</strong> The exact source included final user text “4” after the remote prompt; no associated technical command or result was established.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-010">E-010</a></p>
+</div></details>
+<details class="entry" id="e-010">
+<summary><span class="entry-id">E-010</span><span class="entry-title">Step 6 — remote ISE tab verification</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-010">E-010</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Verify the prompt is in the server session and PowerShell version matches the Server Core VM.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>$env:COMPUTERNAME
+$PSVersionTable.PSVersion</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>WIN-25SIQLSIHE7
+ 
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      14393  5582</code></pre>
+<p><strong>Technical interpretation:</strong> The current runspace targets the remote VM. The console output alone does not prove that a GUI editor is active; later screenshot proves the remote ISE file editor.</p>
+<p><strong>Observed configuration or file changes:</strong> Read-only environment queries.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-011">E-011</a></p>
+</div></details>
+<details class="entry" id="e-011">
+<summary><span class="entry-id">E-011</span><span class="entry-title">Step 7 — formatted operating system, CPU and memory queries</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-011">E-011</a>  |  Status: Executed; output incomplete/formatting ambiguity</p>
+<p><strong>Objective:</strong> Retrieve OS, CPU and RAM details through CIM.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 7 - REMOTE SCRIPT EXECUTION TEST
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== SERVER INFORMATION ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_OperatingSystem |
+    Select-Object CSName, Caption, Version, BuildNumber
+ 
+Write-Host &quot;`n=== PROCESSOR ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_Processor |
+    Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+ 
+Write-Host &quot;`n=== MEMORY ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_ComputerSystem |
+    Select-Object @{Name=&#x27;TotalRAM_GB&#x27;;Expression={
+        [math]::Round($_.TotalPhysicalMemory / 1GB, 2)
+    }}
+ 
+Write-Host &quot;`n=== TEST COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== SERVER INFORMATION ===
+ 
+ 
+=== PROCESSOR ===
+CSName          Caption                                  Version    BuildNumber
+------          -------                                  -------    -----------
+WIN-25SIQLSIHE7 Microsoft Windows Server 2016 Datacenter 10.0.14393 14393      
+                                                                               
+                                                                               
+ 
+=== MEMORY ===
+                                                                               
+ 
+=== TEST COMPLETE ===</code></pre>
+<p><strong>Technical interpretation:</strong> OS printed; formatted CPU and RAM fields were not visible. Output layout/interleaving suspected, not proof of missing VM hardware.</p>
+<p><strong>Observed configuration or file changes:</strong> No configuration change verified.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-012">E-012</a></p>
+</div></details>
+<details class="entry" id="e-012">
+<summary><span class="entry-id">E-012</span><span class="entry-title">Step 7A — explicit CPU/RAM verification</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-012">E-012</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Eliminate formatting ambiguity by enumerating CIM objects and writing values directly.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 7A - CPU AND MEMORY DIAGNOSTICS
+# Windows Server 2016 / PowerShell 5.1
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== CPU VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+try {
+    $CPUs = @(Get-CimInstance Win32_Processor -ErrorAction Stop)
+ 
+    Write-Host &quot;CPU objects returned: $($CPUs.Count)&quot;
+ 
+    foreach ($CPU in $CPUs) {
+        Write-Host &quot;Processor: $($CPU.Name)&quot;
+        Write-Host &quot;Cores: $($CPU.NumberOfCores)&quot;
+        Write-Host &quot;Logical processors: $($CPU.NumberOfLogicalProcessors)&quot;
+    }
+}
+catch {
+    Write-Host &quot;CPU query failed: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== MEMORY VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+try {
+    $System = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+ 
+    if ($null -ne $System) {
+        $RAM = [math]::Round($System.TotalPhysicalMemory / 1GB, 2)
+        Write-Host &quot;Total RAM: $RAM GB&quot;
+    }
+    else {
+        Write-Host &quot;Computer system query returned no data.&quot; -ForegroundColor Yellow
+    }
+}
+catch {
+    Write-Host &quot;Memory query failed: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== DIAGNOSTICS COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No system settings were modified.&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== CPU VERIFICATION ===
+CPU objects returned: 2
+Processor: 11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz
+Cores: 1
+Logical processors: 1
+Processor: 11th Gen Intel(R) Core(TM) i5-1145G7 @ 2.60GHz
+Cores: 1
+Logical processors: 1
+ 
+=== MEMORY VERIFICATION ===
+Total RAM: 2 GB
+ 
+=== DIAGNOSTICS COMPLETE ===
+No system settings were modified.</code></pre>
+<p><strong>Technical interpretation:</strong> CIM returned two CPU entries, each reporting 1 core/1 logical processor; reported total 2 logical virtual processors. Total physical memory rounded to 2 GB. Guest-visible CPU name reflects host model.</p>
+<p><strong>Observed configuration or file changes:</strong> Read-only CIM queries.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-013">E-013</a></p>
+</div></details>
+<details class="entry" id="e-013">
+<summary><span class="entry-id">E-013</span><span class="entry-title">Step 8 — verify PSEdit and current Documents scripts</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-013">E-013</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Check editor function availability and list existing .ps1 files without modifying any files.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 8 - REMOTE SCRIPT EDITOR VERIFICATION
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== PSEDIT AVAILABILITY ===&quot; -ForegroundColor Cyan
+ 
+$Editor = Get-Command PSEdit -ErrorAction SilentlyContinue
+ 
+if ($Editor) {
+    Write-Host &quot;PSEdit is available.&quot; -ForegroundColor Green
+    $Editor | Select-Object Name, CommandType
+}
+else {
+    Write-Host &quot;PSEdit is not available in this session.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== EXISTING POWERSHELL SCRIPTS ===&quot; -ForegroundColor Cyan
+ 
+$ScriptFolder = Join-Path $HOME &#x27;Documents&#x27;
+ 
+Get-ChildItem -LiteralPath $ScriptFolder `
+    -Filter &#x27;*.ps1&#x27; `
+    -File `
+    -ErrorAction SilentlyContinue |
+    Select-Object Name, FullName, Length |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== VERIFICATION COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No files were created, edited, or deleted.&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== PSEDIT AVAILABILITY ===
+PSEdit is available.
+ 
+ 
+=== EXISTING POWERSHELL SCRIPTS ===
+ 
+=== VERIFICATION COMPLETE ===
+No files were created, edited, or deleted.
+Name   CommandType
+----   -----------
+PSEdit    Function</code></pre>
+<p><strong>Technical interpretation:</strong> PSEdit exists as Function. No .ps1 files listed in the selected Documents path at this time. Function existence by itself does not prove remote editor UI; subsequent screenshot confirms it.</p>
+<p><strong>Observed configuration or file changes:</strong> Read-only command lookup and directory listing.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-014">E-014</a></p>
+</div></details>
+<details class="entry" id="e-014">
+<summary><span class="entry-id">E-014</span><span class="entry-title">Step 9 — create isolated remote test script</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-014">E-014</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Create test file only when it does not already exist.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 9 - REMOTE ISE EDITOR TEST
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ScriptPath = Join-Path $HOME &#x27;Documents\ISE-Remote-Test.ps1&#x27;
+ 
+Write-Host &quot;`n=== CHECKING TEST SCRIPT ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path -LiteralPath $ScriptPath) {
+    Write-Host &quot;File already exists. No changes made.&quot; -ForegroundColor Yellow
+}
+else {
+    $ScriptContent = @&#x27;
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+&#x27;@
+ 
+    New-Item -Path $ScriptPath `
+        -ItemType File `
+        -Value $ScriptContent `
+        -ErrorAction Stop | Out-Null
+ 
+    Write-Host &quot;Test script created successfully.&quot; -ForegroundColor Green
+}
+ 
+Write-Host &quot;`n=== FILE VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+Get-Item -LiteralPath $ScriptPath |
+    Select-Object Name, FullName, Length |
+    Format-List</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>=== CHECKING TEST SCRIPT ===
+Test script created successfully.
+ 
+=== FILE VERIFICATION ===
+ 
+ 
+Name     : ISE-Remote-Test.ps1
+FullName : C:\Users\Administrator\Documents\ISE-Remote-Test.ps1
+Length   : 229</code></pre>
+<p><strong>Technical interpretation:</strong> Confirmed creation of new remote file with 229-byte length and exact path. Screenshot <a href="#s-001">S-001</a> corroborates the editor opening the contents.</p>
+<p><strong>Observed configuration or file changes:</strong> Created C:\Users\Administrator\Documents\ISE-Remote-Test.ps1 (229 bytes). No overwrite of pre-existing file was reported.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-001">S-001</a></p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-015">E-015</a></p>
+</div></details>
+<details class="entry" id="e-015">
+<summary><span class="entry-id">E-015</span><span class="entry-title">Step 9 — open remote file in ISE via PSEdit</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-015">E-015</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Open just-created remote .ps1 in local graphical PowerShell ISE.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>PSEdit &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>[192.168.65.132]: PS C:\Users\administrator&gt; PSEdit &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;
+ 
+[192.168.65.132]: PS C:\Users\administrator&gt;</code></pre>
+<p><strong>Technical interpretation:</strong> Screenshot <a href="#s-001">S-001</a> shows [Remote File] ISE-Remote-Test.ps1 tab with the original four Write-Host statements. This is graphical editing of a server-hosted file.</p>
+<p><strong>Observed configuration or file changes:</strong> Opened file in editor; no edit/save operation in this event.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-001">S-001</a></p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-016">E-016</a></p>
+</div></details>
+<details class="entry" id="e-016">
+<summary><span class="entry-id">E-016</span><span class="entry-title">Step 10 — execute original test script</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-016">E-016</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Execute the script stored in remote Administrator Documents.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>&amp; &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>[192.168.65.132]: PS C:\Users\administrator&gt; &amp; &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;
+=== REMOTE SCRIPT TEST ===
+Computer: WIN-25SIQLSIHE7
+PowerShell: 5.1.14393.5582
+Remote script executed successfully.
+ 
+[192.168.65.132]: PS C:\Users\administrator&gt;</code></pre>
+<p><strong>Technical interpretation:</strong> Full script completed without visible errors. Confirms remote execution of the saved file.</p>
+<p><strong>Observed configuration or file changes:</strong> Execution only; original file unchanged.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-017">E-017</a></p>
+</div></details>
+<details class="entry" id="e-017">
+<summary><span class="entry-id">E-017</span><span class="entry-title">Step 11 — make an isolated editable copy</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-017">E-017</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Preserve the original by copying only if target file does not exist.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>$Original = &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;
+$TestCopy = &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+if (-not (Test-Path -LiteralPath $TestCopy)) {
+    Copy-Item -LiteralPath $Original `
+        -Destination $TestCopy `
+        -ErrorAction Stop
+ 
+    Write-Host &quot;Test copy created successfully.&quot; -ForegroundColor Green
+}
+else {
+    Write-Host &quot;Test copy already exists. No overwrite performed.&quot; -ForegroundColor Yellow
+}</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>Test copy created successfully.</code></pre>
+<p><strong>Technical interpretation:</strong> Editable duplicate created; original was not overwritten.</p>
+<p><strong>Observed configuration or file changes:</strong> Created C:\Users\Administrator\Documents\ISE-Remote-Edit-Test.ps1 by copying the original.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-002">S-002</a></p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-018">E-018</a></p>
+</div></details>
+<details class="entry" id="e-018">
+<summary><span class="entry-id">E-018</span><span class="entry-title">Step 11 — open copy, add one line, save and inspect</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-018">E-018</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Open remote copy, append verification statement and save via Ctrl+S, then read file content.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>PSEdit &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan
+ 
+Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>[192.168.65.132]: PS C:\Users\administrator&gt; PSEdit &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+[192.168.65.132]: PS C:\Users\administrator&gt; Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan
+Remote editing and saving verified.
+ 
+[192.168.65.132]: PS C:\Users\administrator&gt; Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan</code></pre>
+<p><strong>Technical interpretation:</strong> Screenshot <a href="#s-002">S-002</a> shows five-line [Remote File] copy and Get-Content verified saved fifth line. Console also shows standalone Write-Host entered interactively, which is distinct from running saved file.</p>
+<p><strong>Observed configuration or file changes:</strong> Edited and saved only C:\Users\Administrator\Documents\ISE-Remote-Edit-Test.ps1; appended fifth Write-Host line.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-002">S-002</a></p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-019">E-019</a></p>
+</div></details>
+<details class="entry" id="e-019">
+<summary><span class="entry-id">E-019</span><span class="entry-title">Step 12 — accidental self-recursion in copied test file</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-019">E-019</a>  |  Status: Executed; recursion fault, exact full output not available</p>
+<p><strong>Objective:</strong> Execute saved remote test; however the execution wrapper was placed in the same file it invoked.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# STEP 12 - EXECUTE EDITED REMOTE SCRIPT
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ScriptPath = &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+Write-Host &quot;`n=== EXECUTING REMOTE SCRIPT ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path -LiteralPath $ScriptPath) {
+ 
+    &amp; $ScriptPath
+ 
+}
+else {
+ 
+    Write-Host &quot;Script not found.&quot; -ForegroundColor Red
+ 
+}
+ 
+Write-Host &quot;`n=== EXECUTION TEST COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>SCREENSHOT-ONLY EVIDENCE (S-003):
+Remote file tab [Remote File] ISE-Remote-Edit-Test.ps1 shows the STEP 12 wrapper, including
+$ScriptPath = &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+if (Test-Path -LiteralPath $ScriptPath) { &amp; $ScriptPath }
+The console displays repeated green lines:
+=== EXECUTION TEST COMPLETE ===
+=== EXECUTION TEST COMPLETE ===
+=== EXECUTION TEST COMPLETE ===
+[additional repeated identical lines visible; exact total count not verified]
+The console then returns to [192.168.65.132]: PS C:\Users\administrator&gt;
+ 
+FULL TRANSCRIPT NOT PROVIDED; REPRODUCTION ABOVE IS AN EVIDENCE DESCRIPTION, NOT A VERBATIM CONSOLE EXPORT.</code></pre>
+<p><strong>Technical interpretation:</strong> The script recursively invoked itself because $ScriptPath targeted the currently executing file. This was a logic error. Screenshot documents repetition but cannot establish exact count, recursion depth, or all hidden output.</p>
+<p><strong>Observed configuration or file changes:</strong> The script copy was overwritten with a self-invoking wrapper (shown in screenshot). Original source file remained separate.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-003">S-003</a></p>
+<p class="source-note"><strong>Source note:</strong> This event documents both the proposed wrapper and the later screenshot showing it saved inside the target file. Do not reinterpret the repetition as a successful test.</p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-020">E-020</a></p>
+</div></details>
+<details class="entry" id="e-020">
+<summary><span class="entry-id">E-020</span><span class="entry-title">Step 12A — repair recursion by restoring non-self-calling script</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-020">E-020</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Replace copied file contents in ISE, save Ctrl+S and verify with Get-Content.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code># ============================================
+# REMOTE POWERSHELL ISE TEST
+# Windows Server 2016
+# ============================================
+ 
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan
+ 
+Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>[192.168.65.132]: PS C:\Users\administrator&gt; Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+# ============================================
+# REMOTE POWERSHELL ISE TEST
+# Windows Server 2016
+# ============================================
+ 
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan</code></pre>
+<p><strong>Technical interpretation:</strong> Saved file no longer contains the recursive &amp; $ScriptPath call. Screenshot <a href="#s-004">S-004</a> corroborates exact script text.</p>
+<p><strong>Observed configuration or file changes:</strong> Overwrote only edit-test copy with corrected five-Write-Host version; original test file preserved.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-004">S-004</a></p>
+<p class="source-note"><strong>Next event:</strong> <a href="#e-021">E-021</a></p>
+</div></details>
+<details class="entry" id="e-021">
+<summary><span class="entry-id">E-021</span><span class="entry-title">Step 12B — final successful edited-script execution</span></summary>
+<div class="entry-body">
+<p><strong>Event ID:</strong> <a href="#e-021">E-021</a>  |  Status: Executed and verified</p>
+<p><strong>Objective:</strong> Execute corrected saved script from server-hosted path.</p>
+<p><strong>Execution context:</strong> Windows 11 laptop; Windows PowerShell 5.1; remote lab VM when indicated; exact command time TIMESTAMP UNAVAILABLE; privilege recorded only where console indicates (local administrator for WinRM start/TrustedHosts, remote Administrator for guest).</p>
+<h4>Original command / complete recorded script</h4>
+<pre><code>&amp; &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+<h4>Actual user-provided result / evidence</h4>
+<pre><code>[192.168.65.132]: PS C:\Users\administrator&gt; &amp; &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+=== REMOTE SCRIPT TEST ===
+Computer: WIN-25SIQLSIHE7
+PowerShell: 5.1.14393.5582
+Remote script executed successfully.
+Remote editing and saving verified.
+ 
+[192.168.65.132]: PS C:\Users\administrator&gt;</code></pre>
+<p><strong>Technical interpretation:</strong> Confirmed single successful run of the corrected five-line script and normal prompt return, without visible error. End-to-end remote ISE edit/save/execute verified.</p>
+<p><strong>Observed configuration or file changes:</strong> Execution only; no additional file content change.</p>
+<p>Screenshot evidence cross-reference: <a href="#s-005">S-005</a></p>
+</div></details>
+</section>
+<section class="chapter" id="section-05">
+<h2><span class="chapter-number">05</span> Complete PowerShell command / script archive</h2>
+<p>Archive ID <a href="#ps-001">PS-001</a> through <a href="#ps-021">PS-021</a> corresponds to each executed event <a href="#e-001">E-001</a> through <a href="#e-021">E-021</a>. All command and script text below is repeated intentionally as an independent archive. Repeated executions and file versions remain separate. Output archives are retained in Section 4 and in the companion evidence ZIP.</p>
+<details class="entry" id="ps-001">
+<summary><span class="entry-id">PS-001</span><span class="entry-title">Initial PowerShell Remoting connection fails</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-001">E-001</a>   |   Execution status: Failed with error   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Enter-PSSession -ComputerName 192.168.1.132 -Credential Administrator</code></pre>
+</div></details>
+<details class="entry" id="ps-002">
+<summary><span class="entry-id">PS-002</span><span class="entry-title">First connectivity diagnostic — Wi-Fi network address</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-002">E-002</a>   |   Execution status: Executed with errors   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.1.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.1.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+</div></details>
+<details class="entry" id="ps-003">
+<summary><span class="entry-id">PS-003</span><span class="entry-title">Second diagnostic — NAT port test with old IP mistakenly retained for WSMan</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-003">E-003</a>   |   Execution status: Executed; partial success and errors   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.65.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.1.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+</div></details>
+<details class="entry" id="ps-004">
+<summary><span class="entry-id">PS-004</span><span class="entry-title">Third diagnostic — NAT WinRM endpoint confirmed</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-004">E-004</a>   |   Execution status: Executed; transport verified, local configuration error   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Write-Host &quot;`n=== WINRM CONNECTIVITY TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-NetConnection -ComputerName 192.168.65.132 -Port 5985
+ 
+Write-Host &quot;`n=== WINRM SERVICE TEST ===&quot; -ForegroundColor Cyan
+ 
+Test-WSMan -ComputerName 192.168.65.132
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item WSMan:\localhost\Client\TrustedHosts |
+    Select-Object -ExpandProperty Value</code></pre>
+</div></details>
+<details class="entry" id="ps-005">
+<summary><span class="entry-id">PS-005</span><span class="entry-title">Step 2 — local WinRM client diagnostics</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-005">E-005</a>   |   Execution status: Executed and verified (read-only)   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 2 - LOCAL WINRM CLIENT DIAGNOSTICS
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== POWERSHELL VERSION ===&quot; -ForegroundColor Cyan
+ 
+$PSVersionTable.PSVersion
+ 
+Write-Host &quot;`n=== LOCAL WINRM SERVICE ===&quot; -ForegroundColor Cyan
+ 
+Get-Service WinRM |
+    Select-Object Name, Status, StartType |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== WSMAN MODULE ===&quot; -ForegroundColor Cyan
+ 
+Get-Module -ListAvailable Microsoft.WSMan.Management |
+    Select-Object Name, Version
+ 
+Write-Host &quot;`n=== WSMAN PSDrive ===&quot; -ForegroundColor Cyan
+ 
+Get-PSDrive -Name WSMan -ErrorAction SilentlyContinue |
+    Format-List Name, Provider, Root
+ 
+Write-Host &quot;`n=== TRUSTEDHOSTS VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;) {
+    Get-Item &#x27;WSMan:\localhost\Client\TrustedHosts&#x27; |
+        Select-Object Name, Value
+}
+else {
+    Write-Host &quot;TrustedHosts path is unavailable.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== DIAGNOSTICS COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No system configuration was changed.&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-006">
+<summary><span class="entry-id">PS-006</span><span class="entry-title">Step 3 — start WinRM service on Windows 11</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-006">E-006</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 3 - START LOCAL WINRM SERVICE
+# Windows PowerShell 5.1
+# ============================================
+ 
+Write-Host &quot;`n=== STARTING WINRM ===&quot; -ForegroundColor Cyan
+ 
+try {
+    Start-Service -Name WinRM -ErrorAction Stop
+ 
+    Write-Host &quot;WinRM service started successfully.&quot; -ForegroundColor Green
+}
+catch {
+    Write-Host &quot;Unable to start WinRM: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== SERVICE STATUS ===&quot; -ForegroundColor Cyan
+ 
+Get-Service WinRM |
+    Select-Object Name, Status, StartType |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== TRUSTEDHOSTS VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+$TrustedHostsPath = &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;
+ 
+if (Test-Path $TrustedHostsPath) {
+    Get-Item $TrustedHostsPath |
+        Select-Object Name, Value |
+        Format-List
+}
+else {
+    Write-Host &quot;TrustedHosts remains unavailable.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== STEP 3 COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+</div></details>
+<details class="entry" id="ps-007">
+<summary><span class="entry-id">PS-007</span><span class="entry-title">Step 4 — add one VMware VM IP to TrustedHosts</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-007">E-007</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 4 - CONFIGURE TRUSTEDHOSTS
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ServerIP = &#x27;192.168.65.132&#x27;
+$TrustedHostsPath = &#x27;WSMan:\localhost\Client\TrustedHosts&#x27;
+ 
+Write-Host &quot;`n=== CURRENT TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+$CurrentHosts = (Get-Item $TrustedHostsPath).Value
+Write-Host &quot;Current: $CurrentHosts&quot;
+ 
+Write-Host &quot;`n=== ADDING SERVER CORE VM ===&quot; -ForegroundColor Cyan
+ 
+$ExistingHosts = @(
+    $CurrentHosts -split &#x27;,&#x27; |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ }
+)
+ 
+if ($ServerIP -in $ExistingHosts) {
+    Write-Host &quot;Server already exists in TrustedHosts.&quot;
+}
+else {
+    Set-Item -Path $TrustedHostsPath `
+        -Value $ServerIP `
+        -Concatenate `
+        -Force
+ 
+    Write-Host &quot;Server added successfully.&quot; -ForegroundColor Green
+}
+ 
+Write-Host &quot;`n=== UPDATED TRUSTEDHOSTS ===&quot; -ForegroundColor Cyan
+ 
+Get-Item $TrustedHostsPath |
+    Select-Object Name, Value |
+    Format-List
+ 
+Write-Host &quot;`n=== STEP 4 COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+</div></details>
+<details class="entry" id="ps-008">
+<summary><span class="entry-id">PS-008</span><span class="entry-title">Step 5 — authenticated Enter-PSSession succeeds</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-008">E-008</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Enter-PSSession -ComputerName 192.168.65.132 -Credential (Get-Credential)</code></pre>
+</div></details>
+<details class="entry" id="ps-009">
+<summary><span class="entry-id">PS-009</span><span class="entry-title">Step 5 — remote server identity and OS validation</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-009">E-009</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>Write-Host &quot;`n=== REMOTE SERVER VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+hostname
+ 
+$PSVersionTable.PSVersion
+ 
+Get-CimInstance Win32_OperatingSystem |
+    Select-Object Caption, Version, BuildNumber
+ 
+Write-Host &quot;`n=== REMOTE SESSION VERIFIED ===&quot; -ForegroundColor Green</code></pre>
+</div></details>
+<details class="entry" id="ps-010">
+<summary><span class="entry-id">PS-010</span><span class="entry-title">Step 6 — remote ISE tab verification</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-010">E-010</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>$env:COMPUTERNAME
+$PSVersionTable.PSVersion</code></pre>
+</div></details>
+<details class="entry" id="ps-011">
+<summary><span class="entry-id">PS-011</span><span class="entry-title">Step 7 — formatted operating system, CPU and memory queries</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-011">E-011</a>   |   Execution status: Executed; output incomplete/formatting ambiguity   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 7 - REMOTE SCRIPT EXECUTION TEST
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== SERVER INFORMATION ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_OperatingSystem |
+    Select-Object CSName, Caption, Version, BuildNumber
+ 
+Write-Host &quot;`n=== PROCESSOR ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_Processor |
+    Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+ 
+Write-Host &quot;`n=== MEMORY ===&quot; -ForegroundColor Cyan
+ 
+Get-CimInstance Win32_ComputerSystem |
+    Select-Object @{Name=&#x27;TotalRAM_GB&#x27;;Expression={
+        [math]::Round($_.TotalPhysicalMemory / 1GB, 2)
+    }}
+ 
+Write-Host &quot;`n=== TEST COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+</div></details>
+<details class="entry" id="ps-012">
+<summary><span class="entry-id">PS-012</span><span class="entry-title">Step 7A — explicit CPU/RAM verification</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-012">E-012</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 7A - CPU AND MEMORY DIAGNOSTICS
+# Windows Server 2016 / PowerShell 5.1
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== CPU VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+try {
+    $CPUs = @(Get-CimInstance Win32_Processor -ErrorAction Stop)
+ 
+    Write-Host &quot;CPU objects returned: $($CPUs.Count)&quot;
+ 
+    foreach ($CPU in $CPUs) {
+        Write-Host &quot;Processor: $($CPU.Name)&quot;
+        Write-Host &quot;Cores: $($CPU.NumberOfCores)&quot;
+        Write-Host &quot;Logical processors: $($CPU.NumberOfLogicalProcessors)&quot;
+    }
+}
+catch {
+    Write-Host &quot;CPU query failed: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== MEMORY VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+try {
+    $System = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+ 
+    if ($null -ne $System) {
+        $RAM = [math]::Round($System.TotalPhysicalMemory / 1GB, 2)
+        Write-Host &quot;Total RAM: $RAM GB&quot;
+    }
+    else {
+        Write-Host &quot;Computer system query returned no data.&quot; -ForegroundColor Yellow
+    }
+}
+catch {
+    Write-Host &quot;Memory query failed: $($_.Exception.Message)&quot; -ForegroundColor Red
+}
+ 
+Write-Host &quot;`n=== DIAGNOSTICS COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No system settings were modified.&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-013">
+<summary><span class="entry-id">PS-013</span><span class="entry-title">Step 8 — verify PSEdit and current Documents scripts</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-013">E-013</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 8 - REMOTE SCRIPT EDITOR VERIFICATION
+# READ-ONLY
+# ============================================
+ 
+Write-Host &quot;`n=== PSEDIT AVAILABILITY ===&quot; -ForegroundColor Cyan
+ 
+$Editor = Get-Command PSEdit -ErrorAction SilentlyContinue
+ 
+if ($Editor) {
+    Write-Host &quot;PSEdit is available.&quot; -ForegroundColor Green
+    $Editor | Select-Object Name, CommandType
+}
+else {
+    Write-Host &quot;PSEdit is not available in this session.&quot; -ForegroundColor Yellow
+}
+ 
+Write-Host &quot;`n=== EXISTING POWERSHELL SCRIPTS ===&quot; -ForegroundColor Cyan
+ 
+$ScriptFolder = Join-Path $HOME &#x27;Documents&#x27;
+ 
+Get-ChildItem -LiteralPath $ScriptFolder `
+    -Filter &#x27;*.ps1&#x27; `
+    -File `
+    -ErrorAction SilentlyContinue |
+    Select-Object Name, FullName, Length |
+    Format-Table -AutoSize
+ 
+Write-Host &quot;`n=== VERIFICATION COMPLETE ===&quot; -ForegroundColor Green
+Write-Host &quot;No files were created, edited, or deleted.&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-014">
+<summary><span class="entry-id">PS-014</span><span class="entry-title">Step 9 — create isolated remote test script</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-014">E-014</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 9 - REMOTE ISE EDITOR TEST
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ScriptPath = Join-Path $HOME &#x27;Documents\ISE-Remote-Test.ps1&#x27;
+ 
+Write-Host &quot;`n=== CHECKING TEST SCRIPT ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path -LiteralPath $ScriptPath) {
+    Write-Host &quot;File already exists. No changes made.&quot; -ForegroundColor Yellow
+}
+else {
+    $ScriptContent = @&#x27;
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+&#x27;@
+ 
+    New-Item -Path $ScriptPath `
+        -ItemType File `
+        -Value $ScriptContent `
+        -ErrorAction Stop | Out-Null
+ 
+    Write-Host &quot;Test script created successfully.&quot; -ForegroundColor Green
+}
+ 
+Write-Host &quot;`n=== FILE VERIFICATION ===&quot; -ForegroundColor Cyan
+ 
+Get-Item -LiteralPath $ScriptPath |
+    Select-Object Name, FullName, Length |
+    Format-List</code></pre>
+</div></details>
+<details class="entry" id="ps-015">
+<summary><span class="entry-id">PS-015</span><span class="entry-title">Step 9 — open remote file in ISE via PSEdit</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-015">E-015</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>PSEdit &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-016">
+<summary><span class="entry-id">PS-016</span><span class="entry-title">Step 10 — execute original test script</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-016">E-016</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>&amp; &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-017">
+<summary><span class="entry-id">PS-017</span><span class="entry-title">Step 11 — make an isolated editable copy</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-017">E-017</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>$Original = &quot;$HOME\Documents\ISE-Remote-Test.ps1&quot;
+$TestCopy = &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+if (-not (Test-Path -LiteralPath $TestCopy)) {
+    Copy-Item -LiteralPath $Original `
+        -Destination $TestCopy `
+        -ErrorAction Stop
+ 
+    Write-Host &quot;Test copy created successfully.&quot; -ForegroundColor Green
+}
+else {
+    Write-Host &quot;Test copy already exists. No overwrite performed.&quot; -ForegroundColor Yellow
+}</code></pre>
+</div></details>
+<details class="entry" id="ps-018">
+<summary><span class="entry-id">PS-018</span><span class="entry-title">Step 11 — open copy, add one line, save and inspect</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-018">E-018</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>PSEdit &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan
+ 
+Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-019">
+<summary><span class="entry-id">PS-019</span><span class="entry-title">Step 12 — accidental self-recursion in copied test file</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-019">E-019</a>   |   Execution status: Executed; recursion fault, exact full output not available   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# STEP 12 - EXECUTE EDITED REMOTE SCRIPT
+# Windows PowerShell 5.1
+# ============================================
+ 
+$ScriptPath = &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;
+ 
+Write-Host &quot;`n=== EXECUTING REMOTE SCRIPT ===&quot; -ForegroundColor Cyan
+ 
+if (Test-Path -LiteralPath $ScriptPath) {
+ 
+    &amp; $ScriptPath
+ 
+}
+else {
+ 
+    Write-Host &quot;Script not found.&quot; -ForegroundColor Red
+ 
+}
+ 
+Write-Host &quot;`n=== EXECUTION TEST COMPLETE ===&quot; -ForegroundColor Green</code></pre>
+</div></details>
+<details class="entry" id="ps-020">
+<summary><span class="entry-id">PS-020</span><span class="entry-title">Step 12A — repair recursion by restoring non-self-calling script</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-020">E-020</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code># ============================================
+# REMOTE POWERSHELL ISE TEST
+# Windows Server 2016
+# ============================================
+ 
+Write-Host &quot;=== REMOTE SCRIPT TEST ===&quot; -ForegroundColor Cyan
+Write-Host &quot;Computer: $env:COMPUTERNAME&quot;
+Write-Host &quot;PowerShell: $($PSVersionTable.PSVersion)&quot;
+Write-Host &quot;Remote script executed successfully.&quot; -ForegroundColor Green
+Write-Host &quot;Remote editing and saving verified.&quot; -ForegroundColor Cyan
+ 
+Get-Content &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+</div></details>
+<details class="entry" id="ps-021">
+<summary><span class="entry-id">PS-021</span><span class="entry-title">Step 12B — final successful edited-script execution</span></summary>
+<div class="entry-body">
+<p><strong>Associated event:</strong> <a href="#e-021">E-021</a>   |   Execution status: Executed and verified   |   Date: 2026-11-17   |   Source: SRC-001</p>
+<pre><code>&amp; &quot;$HOME\Documents\ISE-Remote-Edit-Test.ps1&quot;</code></pre>
+</div></details>
+<h3 id="section-5-1">5.1 Scripts stored on the Server Core VM</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="5.1 Scripts stored on the Server Core VM"><table>
+<thead>
+<tr>
+<th scope="col">Version</th>
+<th scope="col">Path</th>
+<th scope="col">Evidence-verified content/state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td>C:\Users\Administrator\Documents\ISE-Remote-Test.ps1</td>
+<td>Four Write-Host statements; file length 229 bytes; created <a href="#e-014">E-014</a>, executed <a href="#e-016">E-016</a>; no overwrite reported.</td>
+</tr>
+<tr>
+<td>V2</td>
+<td>C:\Users\Administrator\Documents\ISE-Remote-Edit-Test.ps1</td>
+<td>Copy of V1, then fifth Write-Host appended and saved; verified Get-Content <a href="#e-018">E-018</a>.</td>
+</tr>
+<tr>
+<td>V3 (failed)</td>
+<td>Same edit-test copy</td>
+<td>Temporarily replaced with Step-12 wrapper that called itself recursively; screenshot <a href="#e-019">E-019</a> / <a href="#s-003">S-003</a>.</td>
+</tr>
+<tr>
+<td>V4 (final verified)</td>
+<td>Same edit-test copy</td>
+<td>Corrected nonrecursive script; Get-Content <a href="#e-020">E-020</a>; successful execution <a href="#e-021">E-021</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-5-2">5.2 Proposed but not independently verified command and GUI instructions</h3>
+<h4 id="p-001">P-001 — Alternate remote PowerShell ISE entry / exit</h4>
+<pre><code>Exit-PSSession</code></pre>
+<p class="source-note">Proposed (Step 6), not independently verified executed in provided records.</p>
+<h4 id="p-002">P-002 — Launch local ISE</h4>
+<pre><code>powershell_ise.exe</code></pre>
+<p class="source-note">Proposed (Step 6); screenshots show ISE, but command invocation not recorded.</p>
+<h4 id="p-003">P-003 — ISE remote tab GUI procedure</h4>
+<pre><code>File -&gt; New Remote PowerShell Tab
+Computer: 192.168.65.132
+Username: WIN-25SIQLSIHE7\Administrator</code></pre>
+<p class="source-note">GUI instructions proposed; remote ISE tab screenshot later verifies ISE tab exists, not the exact click sequence.</p>
+<h4 id="p-004">P-004 — Local session verification alternative</h4>
+<pre><code>$env:COMPUTERNAME
+$PSVersionTable.PSVersion</code></pre>
+<p class="source-note">Proposed and later executed (<a href="#e-010">E-010</a>).</p>
+<h4 id="p-005">P-005 — Possible manual-session command</h4>
+<pre><code>Enter-PSSession -ComputerName 192.168.1.100 -Credential Administrator</code></pre>
+<p class="source-note">This sample IP was mentioned only as an earlier generic illustration; no execution evidence. Not part of executed runbook.</p>
+</section>
+<section class="chapter" id="section-06">
+<h2><span class="chapter-number">06</span> Error and troubleshooting register</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Error and troubleshooting register"><table>
+<thead>
+<tr>
+<th scope="col">Error ID</th>
+<th scope="col">Event(s)</th>
+<th scope="col">Original symptom</th>
+<th scope="col">Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ERR-001</td>
+<td><a href="#e-001">E-001</a></td>
+<td>Enter-PSSession to 192.168.1.132: WinRM client TrustedHosts/Kerberos/HTTPS error; CreateRemoteRunspaceFailed</td>
+<td>Subsequent IP corrected to 192.168.65.132; actual remoting succeeded <a href="#e-008">E-008</a>.</td>
+</tr>
+<tr>
+<td>ERR-002</td>
+<td><a href="#e-002">E-002</a></td>
+<td>Ping destination host unreachable; TCP 5985 false on 192.168.1.132</td>
+<td>Corrected targeting VMware NAT address; TCP true <a href="#e-003">E-003</a>.</td>
+</tr>
+<tr>
+<td>ERR-003</td>
+<td><a href="#e-002">E-002</a>, <a href="#e-003">E-003</a></td>
+<td>Test-WSMan error code 2150859046 against 192.168.1.132</td>
+<td>Retested 192.168.65.132 successfully <a href="#e-004">E-004</a>.</td>
+</tr>
+<tr>
+<td>ERR-004</td>
+<td><a href="#e-002">E-002</a> to <a href="#e-005">E-005</a></td>
+<td>TrustedHosts path not found; local WinRM Stopped/Manual</td>
+<td>Started local service <a href="#e-006">E-006</a>; path appeared.</td>
+</tr>
+<tr>
+<td>ERR-005</td>
+<td><a href="#e-011">E-011</a></td>
+<td>CIM CPU/RAM formatted output blank/interleaved</td>
+<td>Explicit Write-Host diagnostics <a href="#e-012">E-012</a> returned 2 logical CPUs and 2 GB RAM.</td>
+</tr>
+<tr>
+<td>ERR-006</td>
+<td><a href="#e-019">E-019</a></td>
+<td>Self-recursion after wrapper saved into target file; repeated EXECUTION TEST COMPLETE</td>
+<td>Replaced script with nonrecursive version <a href="#e-020">E-020</a>; successful <a href="#e-021">E-021</a>. Exact count of repetitions not captured.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-6-1">6.1 Security and technical risks</h3>
+<p>TrustedHosts on the Windows 11 client now contains 192.168.65.132. This permits IP/workgroup WinRM remoting without the server-identity guarantees provided by validated HTTPS certificates. Port 5985 is WinRM HTTP; transport and authentication are distinct. No SSL listener or certificate validation was documented. No rollback command was executed or verified. Do not assume the VM can be securely reached from untrusted networks.</p>
+</section>
+<section class="chapter" id="section-07">
+<h2><span class="chapter-number">07</span> Configuration changes, decision history, and verification</h2>
+<h3 id="section-7-1">7.1 Change register</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="7.1 Change register"><table>
+<thead>
+<tr>
+<th scope="col">Change ID</th>
+<th scope="col">Before</th>
+<th scope="col">Action / evidence</th>
+<th scope="col">After / verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CHG-001</td>
+<td>Local WinRM Stopped; Manual</td>
+<td>Start-Service WinRM (<a href="#e-006">E-006</a>)</td>
+<td>Running; Manual; TrustedHosts accessible.</td>
+</tr>
+<tr>
+<td>CHG-002</td>
+<td>Local TrustedHosts empty</td>
+<td>Set-Item WSMan:\localhost\Client\TrustedHosts -Value 192.168.65.132 -Concatenate -Force (<a href="#e-007">E-007</a>)</td>
+<td>Value 192.168.65.132 confirmed.</td>
+</tr>
+<tr>
+<td>CHG-003</td>
+<td>No .ps1 files listed in selected remote Documents (<a href="#e-013">E-013</a>)</td>
+<td>New-Item ISE-Remote-Test.ps1 (<a href="#e-014">E-014</a>)</td>
+<td>File created, length 229 bytes; executable <a href="#e-016">E-016</a>.</td>
+</tr>
+<tr>
+<td>CHG-004</td>
+<td>Original test script exists</td>
+<td>Copy-Item to ISE-Remote-Edit-Test.ps1 (<a href="#e-017">E-017</a>)</td>
+<td>Copy created; original retained.</td>
+</tr>
+<tr>
+<td>CHG-005</td>
+<td>Editable copy has four lines</td>
+<td>Append Write-Host, Ctrl+S, Get-Content (<a href="#e-018">E-018</a>)</td>
+<td>Five-line file saved.</td>
+</tr>
+<tr>
+<td>CHG-006</td>
+<td>Five-line edit-test copy</td>
+<td>Saved self-calling Step 12 wrapper (<a href="#e-019">E-019</a>)</td>
+<td>Recursion issue shown <a href="#s-003">S-003</a>.</td>
+</tr>
+<tr>
+<td>CHG-007</td>
+<td>Recursive wrapper in edit-test copy</td>
+<td>Replaced contents with corrected five-line script, Ctrl+S (<a href="#e-020">E-020</a>)</td>
+<td>Get-Content verified; single execution <a href="#e-021">E-021</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-7-2">7.2 Recorded decisions / constraints</h3>
+<ul><li>Preserve existing VMware Server Core setup and avoid installing Desktop Experience; use remote Windows 11 PowerShell ISE.</li>
+<li>Troubleshoot one step at a time, initially read-only, then make scoped and reversible local configuration changes.</li>
+<li>Change network target from unreachable Wi-Fi-side 192.168.1.132 to reachable VMnet8 NAT 192.168.65.132.</li>
+<li>Allow only the specific Server Core IP in TrustedHosts, rather than wildcard *.</li>
+<li>Use isolated copy for editing instead of modifying the first test script.</li>
+<li>Correct erroneous recursive script before continuing to execution.</li>
+<li>Document actual observed system as Windows Server 2016 Datacenter, despite a prior Standard intention.</li>
+</ul>
+<h3 id="section-7-3">7.3 Final verified state</h3>
+<p>Windows 11 laptop running PowerShell ISE with remote tab 192.168.65.132; remote host WIN-25SIQLSIHE7; remote OS Windows Server 2016 Datacenter; PowerShell 5.1.14393.5582; 2 reported virtual logical CPUs and 2 GB guest RAM; PSEdit opens .ps1 scripts stored on VM; remote editing/saving verified by Get-Content; corrected script runs once and returns to prompt without visible errors. No full Desktop Experience installation was required or demonstrated.</p>
+</section>
+<section class="chapter" id="section-08">
+<h2><span class="chapter-number">08</span> Screenshot and GUI evidence register</h2>
+<p>The following five images are taken from the actual uploaded screenshots; they are embedded unchanged. They demonstrate GUI and terminal states but are not substitutes for complete console-text exports where hidden text extends beyond the screenshot.</p>
+<h3 id="s-001">S-001 — image(20261117-144138).png</h3>
+<p>PowerShell ISE remote file tab for ISE-Remote-Test.ps1; four Write-Host lines, terminal shows file created and PSEdit command; file path and 229-byte length.</p>
+<figure><a href="assets/runbook-volume-01/s-001.png" aria-label="View S-001 screenshot at full size"><img src="assets/runbook-volume-01/s-001.png" loading="lazy" decoding="async" width="733" height="890" alt="PowerShell ISE remote file tab for ISE-Remote-Test.ps1; four Write-Host lines, terminal shows file created and PSEdit command; file path and 229-byte length."></a>
+<figcaption>Visual source: image(20261117-144138).png. No unseen details inferred.</figcaption></figure>
+<h3 id="s-002">S-002 — image(20261117-150050).png</h3>
+<p>PowerShell ISE two remote file tabs; edited copy includes fifth Write-Host statement; console confirms copy creation and Get-Content of five saved lines.</p>
+<figure><a href="assets/runbook-volume-01/s-002.png" aria-label="View S-002 screenshot at full size"><img src="assets/runbook-volume-01/s-002.png" loading="lazy" decoding="async" width="943" height="924" alt="PowerShell ISE two remote file tabs; edited copy includes fifth Write-Host statement; console confirms copy creation and Get-Content of five saved lines."></a>
+<figcaption>Visual source: image(20261117-150050).png. No unseen details inferred.</figcaption></figure>
+<h3 id="s-003">S-003 — image(20261117-150330).png</h3>
+<p>Remote edit-test tab contains self-invoking Step 12 wrapper; console shows repeated === EXECUTION TEST COMPLETE === and returns to prompt. Exact total repetitions cannot be fully established.</p>
+<figure><a href="assets/runbook-volume-01/s-003.png" aria-label="View S-003 screenshot at full size"><img src="assets/runbook-volume-01/s-003.png" loading="lazy" decoding="async" width="759" height="953" alt="Remote edit-test tab contains self-invoking Step 12 wrapper; console shows repeated === EXECUTION TEST COMPLETE === and returns to prompt. Exact total repetitions cannot be fully established."></a>
+<figcaption>Visual source: image(20261117-150330).png. No unseen details inferred.</figcaption></figure>
+<h3 id="s-004">S-004 — image(20261117-150508).png</h3>
+<p>Remote edit-test tab corrected: five Write-Host statements; console Get-Content lists corrected script after saving.</p>
+<figure><a href="assets/runbook-volume-01/s-004.png" aria-label="View S-004 screenshot at full size"><img src="assets/runbook-volume-01/s-004.png" loading="lazy" decoding="async" width="859" height="719" alt="Remote edit-test tab corrected: five Write-Host statements; console Get-Content lists corrected script after saving."></a>
+<figcaption>Visual source: image(20261117-150508).png. No unseen details inferred.</figcaption></figure>
+<h3 id="s-005">S-005 — image(20261117-150634).png</h3>
+<p>Final terminal output: edited test script runs once, displays server name, version, success line, edit/save verification, and returns to remote prompt.</p>
+<figure><a href="assets/runbook-volume-01/s-005.png" aria-label="View S-005 screenshot at full size"><img src="assets/runbook-volume-01/s-005.png" loading="lazy" decoding="async" width="785" height="190" alt="Final terminal output: edited test script runs once, displays server name, version, success line, edit/save verification, and returns to remote prompt."></a>
+<figcaption>Visual source: image(20261117-150634).png. No unseen details inferred.</figcaption></figure>
+</section>
+<section class="chapter" id="section-09">
+<h2><span class="chapter-number">09</span> Continuous chronological activity timeline</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Continuous chronological activity timeline"><table>
+<thead>
+<tr>
+<th scope="col">Sequence / time</th>
+<th scope="col">Event</th>
+<th scope="col">Result/status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#e-001">E-001</a> / time unavailable</td>
+<td>Initial PowerShell Remoting connection fails</td>
+<td>Failed with error</td>
+</tr>
+<tr>
+<td><a href="#e-002">E-002</a> / time unavailable</td>
+<td>First connectivity diagnostic — Wi-Fi network address</td>
+<td>Executed with errors</td>
+</tr>
+<tr>
+<td><a href="#e-003">E-003</a> / time unavailable</td>
+<td>Second diagnostic — NAT port test with old IP mistakenly retained for WSMan</td>
+<td>Executed; partial success and errors</td>
+</tr>
+<tr>
+<td><a href="#e-004">E-004</a> / time unavailable</td>
+<td>Third diagnostic — NAT WinRM endpoint confirmed</td>
+<td>Executed; transport verified, local configuration error</td>
+</tr>
+<tr>
+<td><a href="#e-005">E-005</a> / time unavailable</td>
+<td>Step 2 — local WinRM client diagnostics</td>
+<td>Executed and verified (read-only)</td>
+</tr>
+<tr>
+<td><a href="#e-006">E-006</a> / time unavailable</td>
+<td>Step 3 — start WinRM service on Windows 11</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-007">E-007</a> / time unavailable</td>
+<td>Step 4 — add one VMware VM IP to TrustedHosts</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-008">E-008</a> / time unavailable</td>
+<td>Step 5 — authenticated Enter-PSSession succeeds</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-009">E-009</a> / time unavailable</td>
+<td>Step 5 — remote server identity and OS validation</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-010">E-010</a> / time unavailable</td>
+<td>Step 6 — remote ISE tab verification</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-011">E-011</a> / time unavailable</td>
+<td>Step 7 — formatted operating system, CPU and memory queries</td>
+<td>Executed; output incomplete/formatting ambiguity</td>
+</tr>
+<tr>
+<td><a href="#e-012">E-012</a> / time unavailable</td>
+<td>Step 7A — explicit CPU/RAM verification</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-013">E-013</a> / time unavailable</td>
+<td>Step 8 — verify PSEdit and current Documents scripts</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-014">E-014</a> / time unavailable</td>
+<td>Step 9 — create isolated remote test script</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-015">E-015</a> / time unavailable</td>
+<td>Step 9 — open remote file in ISE via PSEdit</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-016">E-016</a> / time unavailable</td>
+<td>Step 10 — execute original test script</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-017">E-017</a> / time unavailable</td>
+<td>Step 11 — make an isolated editable copy</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-018">E-018</a> / time unavailable</td>
+<td>Step 11 — open copy, add one line, save and inspect</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-019">E-019</a> / time unavailable</td>
+<td>Step 12 — accidental self-recursion in copied test file</td>
+<td>Executed; recursion fault, exact full output not available</td>
+</tr>
+<tr>
+<td><a href="#e-020">E-020</a> / time unavailable</td>
+<td>Step 12A — repair recursion by restoring non-self-calling script</td>
+<td>Executed and verified</td>
+</tr>
+<tr>
+<td><a href="#e-021">E-021</a> / time unavailable</td>
+<td>Step 12B — final successful edited-script execution</td>
+<td>Executed and verified</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="chapter" id="section-10">
+<h2><span class="chapter-number">10</span> Source-based documentation completeness matrix</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Source-based documentation completeness matrix"><table>
+<thead>
+<tr>
+<th scope="col">Source</th>
+<th scope="col">Messages reviewed</th>
+<th scope="col">Commands / scripts</th>
+<th scope="col">Outputs / screenshots</th>
+<th scope="col">Unrecoverable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current chat SRC-001</td>
+<td>All messages visible in this conversation</td>
+<td>21 event scripts/command sequences, plus proposed entries</td>
+<td>User-pasted outputs <a href="#e-001">E-001</a>–<a href="#e-018">E-018</a> and <a href="#e-020">E-020</a>–<a href="#e-021">E-021</a>; five screenshots; <a href="#e-019">E-019</a> screenshot-only</td>
+<td>Exact timestamps, full output text for the recursive episode, unshown CLI stdout/stderr</td>
+</tr>
+<tr>
+<td>Runbook specification SRC-002</td>
+<td>Full 593-line requirements file</td>
+<td>No execution script source</td>
+<td>No execution output</td>
+<td>N/A (requirements only)</td>
+</tr>
+<tr>
+<td>Earlier chats SRC-003</td>
+<td>Only topic/partial references; complete messages not available</td>
+<td>NOT AUDITED</td>
+<td>NOT AUDITED</td>
+<td>Potentially many missing technical activities and source screenshots</td>
+</tr>
+</tbody>
+</table></div>
+<p class="source-note">Counts represent the currrent document event register, not a global all-history audit. 100% completeness across ChatGPT history is NOT claimed.</p>
+</section>
+<section class="chapter" id="section-11">
+<h2><span class="chapter-number">11</span> Outstanding items and integrity exceptions</h2>
+<ul><li>Historical conversation transcripts and attachments outside this live thread have not been retrieved; their scripts and terminal outputs cannot be claimed as incorporated.</li>
+<li><a href="#e-019">E-019</a> recursive output is available only as screenshot; exact repetition count and all preceding frames/messages are unavailable.</li>
+<li>Individual execution timestamps (hour/minute/second) are unavailable; chronological source-message order has been preserved.</li>
+<li>The server identification shows Datacenter, not Standard. No change of edition was performed in this runbook.</li>
+<li>No rollback of TrustedHosts was requested or executed; current verified value is retained. A certificate-authenticated HTTPS remoting alternative was discussed but not implemented.</li>
+<li>No verified removal of the two test scripts occurred; assume they remain unless separately checked.</li>
+<li>No remote graphical GUI components were installed on Windows Server Core.</li>
+</ul>
+</section>
+<section class="chapter" id="section-12">
+<h2><span class="chapter-number">12</span> Earlier-technical-conversation inventory — leads only, not audited</h2>
+<p>This section prevents silent omission of known subject areas. It is intentionally not a reconstruction of lost conversations. SOURCE INACCESSIBLE for exact chat messages, full outputs, and screenshots. No instruction below is represented as an executed step of Volume 01.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Earlier-technical-conversation inventory — leads only, not audited"><table>
+<thead>
+<tr>
+<th scope="col">Approximate date</th>
+<th scope="col">Conversation lead</th>
+<th scope="col">Availability limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-11-17</td>
+<td>VMware Bridged Wi-Fi troubleshooting</td>
+<td>Partial recollection only: Windows Server VM WIN-LFLTQS5PA6F, bridged IP 192.168.1.36, gateway/DHCP/DNS 192.168.1.1; full transcript/screenshots unavailable.</td>
+</tr>
+<tr>
+<td>2026-11-17</td>
+<td>Windows Server Core installation/verification</td>
+<td>Partial recollection only: preserved existing VM; separate VM; Server Core installation type; full step outputs/screenshots unavailable.</td>
+</tr>
+<tr>
+<td>2026-11-17</td>
+<td>Running PowerShell ISE in Windows Server Core</td>
+<td>Earlier discussion of remote ISE option accessible only as partial reference; current <a href="#e-001">E-001</a> to <a href="#e-021">E-021</a> is detailed execution evidence.</td>
+</tr>
+<tr>
+<td>2026-11-17</td>
+<td>NVMe RAID / VMware / infrastructure choices</td>
+<td>Topic identified in conversation history; full command/console output unavailable here.</td>
+</tr>
+<tr>
+<td>2026-11-09 to 2026-11-16</td>
+<td>Windows license, disk health, SMART, battery, laptop specifications, Windows troubleshooting</td>
+<td>Topics identified in prior-chat context, not full verbatim transcripts. Excluded from claims of exhaustive recording.</td>
+</tr>
+<tr>
+<td>2026-11-09 to 2026-11-17</td>
+<td>PowerShell Download Manager, archive app, utilities</td>
+<td>Topics identified in prior-chat context, not complete source scripts/outputs. Excluded from executed-evidence total.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="chapter" id="section-13">
+<h2><span class="chapter-number">13</span> Final documentation integrity report</h2>
+<p>Reviewed directly: current remote PowerShell ISE / Windows Server Core conversation, complete pasted runbook specification, and all five screenshot image files uploaded in the current conversation. Incorporated: 21 chronological event entries, full command/script text recorded for each, visible terminal outputs, five screenshots, configuration changes, troubleshooting attempts including failures and recursion, separate script version timeline, proposed-only commands, and final verification records.</p>
+<p>Could NOT verify: complete source history beyond this thread; exact execution timestamps; passwords entered at credential prompt; full continuous terminal stdout during the recursive episode; exact steps of earlier VMware/Windows/storage/PowerShell discussions. No claim is made that those unreviewed conversations have been fully documented.</p>
+<p>Final operational state: successfully established authenticated remote PowerShell session and full PowerShell ISE edit/save/execute workflow on the Server Core VM at 192.168.65.132, ending with correct single execution of ISE-Remote-Edit-Test.ps1.</p>
+</section>
+
+                <a class="back-link" href="#reader">Back to volume contents <span aria-hidden="true">↑</span></a>
+            </div>
+        </div>
+    </main>
+    <footer><p>&copy; 2026 Jazper Kyle Abogne. All rights reserved.</p></footer>
+</body>
+</html>

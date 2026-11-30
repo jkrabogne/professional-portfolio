@@ -128,3 +128,24 @@
             border-top: 1px solid #334155;
         }
 
+        .runbook-feature {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px 32px;
+            margin-bottom: 20px;
+        }
+
+        .runbook-feature h3,
+        .runbook-feature p,
+        .runbook-feature .button {
+            margin: 0;
+        }
+
+        .runbook-volume {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
