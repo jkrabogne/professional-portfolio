@@ -1,0 +1,53 @@
+.health-snapshot .terminal-body {
+    display: grid;
+    gap: 1.35rem;
+}
+
+.snapshot-title {
+    margin: 0;
+    color: var(--muted);
+    font: .83rem/1.5 var(--mono);
+}
+
+.snapshot-drive {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .35rem 1rem;
+}
+
+.snapshot-drive a {
+    justify-self: start;
+    color: #e2e8f0;
+    font-weight: bold;
+}
+
+.snapshot-drive strong {
+    color: #7dd3fc;
+    font-size: 1.35rem;
+    line-height: 1.1;
+}
+
+.snapshot-track,
+.snapshot-drive small {
+    grid-column: 1 / -1;
+}
+
+.snapshot-track {
+    height: .32rem;
+    margin: .12rem 0;
+    background: #25344d;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.snapshot-track span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
+.snapshot-drive small {
+    color: var(--muted);
+    font-size: .74rem;
+}

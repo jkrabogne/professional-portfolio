@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A Windows storage diagnostics runbook with PowerShell reports, Intel SATA and KIOXIA NVMe SMART evidence, screenshots and a smartctl validation procedure.">
+    <title>SSD &amp; HDD health diagnostics · Volume 03 | JKA.dev</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/runbook.css">
+    <link rel="stylesheet" href="css/storage-health.css">
+    <script src="js/runbook.js" defer></script>
+</head>
+<body class="runbook-page">
+    <a class="skip-link" href="#reader">Skip to the runbook</a>
+    <nav class="portfolio-nav" aria-label="Portfolio">
+        <a class="logo" href="index.html#home">JKA.dev</a>
+        <div>
+            <a href="index.html#home">Home</a>
+            <a href="index.html#updates">Updates</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#skills">Skills</a>
+            <a href="index.html#projects">Projects</a>
+            <a class="current-area" href="index.html#runbooks">Runbooks</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </nav>
+    <main>
+        <header class="hero runbook-hero">
+            <div class="hero-inner">
+                <div>
+                    <div class="book-meta"><a href="index.html#runbooks">Runbooks</a><span aria-hidden="true">/</span><span>Volume 03</span></div>
+                    <h1>SSD &amp; HDD health diagnostics</h1>
+                    <p class="hero-deck">Check drive health in Windows PowerShell, compare SSD wear with drive-native SMART readings, and save the results in a timestamped report.</p>
+                    <p class="issue-line"><span>RB-STOR-001</span><span aria-hidden="true">·</span><time datetime="2026-12-01">1 December 2026</time><span aria-hidden="true">·</span>Revision 1.0</p>
+                    <div class="hero-links">
+                        <a class="button" href="#prerequisites">Read procedure <span aria-hidden="true">↓</span></a>
+                        <a class="text-link" href="#smart-evidence">View evidence <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+                <figure class="terminal health-snapshot">
+                    <figcaption><span class="terminal-label"><b aria-hidden="true">&gt;_</b> SMART snapshot</span><a href="#two-drive-report">11 Nov 2026 <span aria-hidden="true">↗</span></a></figcaption>
+                    <div class="terminal-body">
+                        <p class="snapshot-title">Estimated endurance remaining</p>
+                        <div class="snapshot-drive">
+                            <a href="#intel-smart">Intel SATA SSD</a><strong>74%</strong>
+                            <span class="snapshot-track" aria-hidden="true"><span style="width: 74%"></span></span>
+                            <small>SSDSCKKF256G8H · SSD Life Left #201</small>
+                        </div>
+                        <div class="snapshot-drive">
+                            <a href="#kioxia-smart">KIOXIA NVMe SSD</a><strong>90%</strong>
+                            <span class="snapshot-track" aria-hidden="true"><span style="width: 90%"></span></span>
+                            <small>KXG70ZNV512G · Percentage Used 10</small>
+                        </div>
+                    </div>
+                </figure>
+            </div>
+        </header>
+        <div class="reader-layout" id="reader" tabindex="-1">
+            <aside class="contents-rail">
+                <details class="chapter-menu" open>
+                    <summary>Volume contents</summary>
+                    <ol aria-label="Runbook chapters">
+                        <li><a href="#overview"><span>01</span>Findings and scope</a></li>
+                        <li><a href="#prerequisites"><span>02</span>Before you begin</a></li>
+                        <li><a href="#windows"><span>03</span>Windows diagnostics</a></li>
+                        <li><a href="#txt-reports"><span>04</span>TXT report export</a></li>
+                        <li><a href="#smart-evidence"><span>05</span>SMART evidence</a></li>
+                        <li><a href="#smartctl-validation"><span>06</span>smartctl validation</a></li>
+                        <li><a href="#resource-checks"><span>07</span>Resource checks</a></li>
+                        <li><a href="#troubleshooting"><span>08</span>Troubleshooting</a></li>
+                        <li><a href="#appendix"><span>09</span>Original SMART script</a></li>
+                    </ol>
+                </details>
+            </aside>
+            <div class="chapter-list">
+<section class="chapter" id="overview" aria-labelledby="overview-heading">
+<h2 id="overview-heading"><span class="chapter-number">01</span> Findings and scope</h2>
+<p>Windows reported <strong>0% wear</strong> for both the Intel SATA SSD and the 512 GB KIOXIA NVMe SSD. Their own SMART readings showed <strong>74% and 90% estimated endurance remaining</strong>, respectively.</p>
+<div class="table-scroll" role="region" aria-label="Windows wear and drive-native evidence" tabindex="0">
+<table>
+<thead><tr><th scope="col">Device</th><th scope="col">Windows Wear / calculated life</th><th scope="col">Drive-native evidence</th></tr></thead>
+<tbody>
+<tr><td>Intel SSDSCKKF256G8H 256 GB</td><td>0% / 100%</td><td>#201 SSD Life Left = 74; 74% Sentinel health</td></tr>
+<tr><td>KIOXIA KXG70ZNV512G 512 GB</td><td>0% / 100%</td><td>NVMe Percentage Used = 10; 90% Sentinel health</td></tr>
+<tr><td>KIOXIA KBG40ZNS256G 256 GB</td><td>0% / 100% in successful run</td><td>No independent SMART comparison supplied</td></tr>
+</tbody>
+</table>
+</div>
+<p>The Windows query succeeded, but its wear value overstated remaining endurance for the two drives with independent evidence. The 256 GB KIOXIA was a separate test. Its remaining endurance is unverified.</p>
+<details class="cover-notes"><summary>Document controls and operating scope</summary>
+<p>This runbook covers read-only Windows storage diagnostics for infrastructure engineers, desktop support engineers and system administrators. TXT reports are written to a chosen folder.</p>
+<p>The source record contains console output, three Hard Disk Sentinel screenshots and the original <code>Get-SSDHealth-SMART.ps1</code> script. Repeated commands are grouped with their distinct outcomes. Reconstructed examples are labeled.</p>
+<p>Windows checks were verified. The smartctl installation, device queries and full report still await validation on the target.</p>
+</details>
+</section>
+<section class="chapter" id="prerequisites" aria-labelledby="prerequisites-heading">
+<h2 id="prerequisites-heading"><span class="chapter-number">02</span> Prerequisites and safeguards</h2>
+<h3>Required environment</h3>
+<ul>
+<li>Windows endpoint with Windows PowerShell 5.1 and the Storage module (Get-PhysicalDisk, Get-StorageReliabilityCounter). The captured session explicitly identifies Windows PowerShell 5.1; exact OS build was not recorded in this thread.</li>
+<li>Local administrator access for reliability and SMART queries. A UAC prompt may require approved administrator credentials.</li>
+<li>Known disk models and access to a local Desktop or another authorized report directory.</li>
+<li>For the detailed method: official smartmontools Windows distribution with smartctl.exe, a controller/driver exposing ATA or NVMe SMART data, and a copy of the script in Appendix A. Hard Disk Sentinel 6.40 PRO was used for comparison; it is not required for routine smartctl reporting.</li>
+<li>Current backup of important files. Do not run repair tools or change SATA/RAID/VMD controller modes to obtain counters. Do not reset SMART or reliability counters.</li>
+</ul>
+<h3>Step 1 — identify tooling and devices</h3>
+<pre tabindex="0" aria-label="PowerShell prerequisites"><code>$PSVersionTable.PSVersion
+Get-Command Get-PhysicalDisk, Get-StorageReliabilityCounter
+Get-PhysicalDisk | Format-Table DeviceId,FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus -AutoSize</code></pre>
+<p>For the recorded environment, expect PowerShell 5.1, both Storage commands, and a list of detected disks. Record the model and device ID. Match drives across tools by model, capacity and serial number where permitted. Disk numbers can differ.</p>
+<h3>Step 2 — verify elevation</h3>
+<pre tabindex="0" aria-label="PowerShell prerequisites"><code>([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)</code></pre>
+<p>Expected: True. If False, close or leave the current session and open Start → Windows PowerShell → Run as administrator. Accept UAC if authorized. The prompt path C:\Windows\system32 is not proof of elevation.</p>
+<h3>Stop criteria</h3>
+<p>If authorization is missing, a drive is failing or inaccessible, or a backup is not available for a critical system, do not perform changes. Escalate to the appropriate owner. Read-only collection can be authorized separately.</p>
+<details class="entry" id="execution-status">
+<summary><span class="entry-id">Reference</span><span class="entry-title">Diagnostic sequence and execution status</span></summary>
+<div class="entry-body">
+<ol><li><a href="#prerequisites">Identify the drives and verify elevation.</a></li>
+<li><a href="#windows">Read Windows status and counters.</a></li>
+<li><a href="#txt-reports">Preserve TXT evidence.</a></li>
+<li><a href="#smart-evidence">Compare Sentinel SMART attributes.</a></li>
+<li><a href="#smartctl-setup">Locate/install smartctl and discover devices.</a></li>
+<li><a href="#detailed-report">Execute the SMART report.</a></li>
+<li><a href="#troubleshooting">Reconcile the numbers and monitor trends.</a></li>
+<li><a href="#troubleshooting">Record exceptions and retain the evidence.</a></li></ol>
+<div class="table-scroll" role="region" aria-label="Runbook execution status" tabindex="0">
+<table>
+<thead><tr><th scope="col">Section</th><th scope="col">Execution status</th></tr></thead>
+<tbody>
+<tr><td><a href="#prerequisites">Prerequisites and operating safeguards</a></td><td>Procedure</td></tr>
+<tr><td><a href="#baseline">Windows baseline and initial script</a></td><td>Executed; initial counters unavailable</td></tr>
+<tr><td><a href="#raw-counters">Raw counters and elevation</a></td><td>Executed; raw data recovered</td></tr>
+<tr><td><a href="#windows-report">Windows report script, complete script</a></td><td>Executed</td></tr>
+<tr><td><a href="#windows-history">Results and validation history</a></td><td>Observed</td></tr>
+<tr><td><a href="#txt-reports">TXT export and file validation</a></td><td>Executed / alternatives</td></tr>
+<tr><td><a href="#two-drive-report">Two-drive discrepancy</a></td><td>Observed</td></tr>
+<tr><td><a href="#intel-overview">Intel evidence: Overview and SMART</a></td><td>Observed</td></tr>
+<tr><td><a href="#kioxia-smart">KIOXIA NVMe evidence</a></td><td>Observed</td></tr>
+<tr><td><a href="#smartctl-validation">SMART tool deployment and manual queries</a></td><td>Pending validation</td></tr>
+<tr><td><a href="#detailed-report">Run the original script and expected results</a></td><td>Pending validation</td></tr>
+<tr><td><a href="#resource-checks">Resource usage and installation verification</a></td><td>Partially executed</td></tr>
+<tr><td><a href="#troubleshooting">Troubleshooting and operational acceptance</a></td><td>Procedure</td></tr>
+<tr><td><a href="#smart-source">Original script source (complete)</a></td><td>Artifact recovered; not run on target</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Observed</strong> means a captured result. <strong>Expected</strong> identifies an illustrative result. <strong>Procedure</strong> identifies recommended steps. <strong>Pending</strong> means execution has yet to be confirmed. <strong>N/A</strong> marks an unavailable reading.</p>
+</div>
+</details>
+</section>
+<section class="chapter" id="windows" aria-labelledby="windows-heading">
+<h2 id="windows-heading"><span class="chapter-number">03</span> Windows diagnostics</h2>
+<details class="entry" id="baseline">
+<summary><span class="entry-id">Procedure 02</span><span class="entry-title">Baseline and initial health script</span></summary>
+<div class="entry-body">
+<p>The initial session checked disk status and SSD wear. The baseline command below is a runnable equivalent of the truncated example. The following script and console result are preserved from the recorded session.</p>
+<h3>Baseline command (equivalent)</h3>
+<pre tabindex="0" aria-label="Windows baseline"><code>Get-PhysicalDisk | Format-Table FriendlyName,MediaType,HealthStatus -AutoSize</code></pre>
+<p>Interpret Healthy as no problem reported by Windows, Warning as a potential issue, Unhealthy as a reported problem and Unknown as indeterminate. None of these is a numeric health percentage.</p>
+<h3>Step 3 — original executed script</h3>
+<pre tabindex="0" aria-label="Windows baseline"><code>Get-PhysicalDisk | ForEach-Object {
+    $Disk = $_
+    $SMART = $Disk | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+
+    $HealthPercentage = if ($null -ne $SMART -and
+                            $null -ne $SMART.Wear -and
+                            $SMART.Wear -ge 0 -and
+                            $SMART.Wear -le 100) {
+        "$(100 - $SMART.Wear)%"
+    } else {
+        "Not Available"
+    }
+
+    [PSCustomObject]@{
+        DiskName         = $Disk.FriendlyName
+        MediaType        = $Disk.MediaType
+        HealthStatus     = $Disk.HealthStatus
+        HealthPercentage = $HealthPercentage
+        Temperature      = $SMART.Temperature
+        PowerOnHours     = $SMART.PowerOnHours
+    }
+} | Format-Table -AutoSize</code></pre>
+<h3>Actual result (reformatted from console)</h3>
+<pre tabindex="0" aria-label="Windows baseline"><code>DiskName: KBG40ZNS256G NVMe KIOXIA 256GB
+MediaType: SSD     HealthStatus: Healthy
+HealthPercentage: Not Available
+Temperature: [blank]     PowerOnHours: [blank]</code></pre>
+<p>Cause not proven at this stage. SilentlyContinue can hide the underlying error. Do not interpret missing counters as zero; move to the diagnostic query.</p>
+</div>
+</details>
+<details class="entry" id="raw-counters">
+<summary><span class="entry-id">Procedure 03</span><span class="entry-title">Raw Windows reliability counters</span></summary>
+<div class="entry-body">
+<h3>Step 4 — expose errors and all counters</h3>
+<pre tabindex="0" aria-label="Windows reliability counters"><code>Get-PhysicalDisk | Get-StorageReliabilityCounter -ErrorAction Stop | Format-List *</code></pre>
+<p>The query succeeded from <code>C:\Windows\system32</code> and returned the following fields.</p>
+<pre tabindex="0" aria-label="Windows reliability counters"><code>ObjectId : {1}\\DESKTOP-7ELMITT\root/Microsoft/Windows/Storage/Providers_v2\SPACES_StorageReliabilityCounter.ObjectId="{2a6f2caf-eff9-11ee-8053-806e6f6e6963}:RC:{d02d7805-fca4-d964-9e62-8cd68459c628}"
+PassThroughClass        :
+PassThroughIds          :
+PassThroughNamespace    :
+PassThroughServer       :
+UniqueId                : {2a6f2caf-eff9-11ee-8053-806e6f6e6963}:RC:{d02d7805-fca4-d964-9e62-8cd68459c628}
+DeviceId                : 0
+FlushLatencyMax         : 964
+LoadUnloadCycleCount    :
+LoadUnloadCycleCountMax :
+ManufactureDate         :
+PowerOnHours            :
+ReadErrorsCorrected     :
+ReadErrorsTotal         :
+ReadErrorsUncorrected   :
+ReadLatencyMax          : 735
+StartStopCycleCount     :
+StartStopCycleCountMax  :
+Temperature             : 50
+TemperatureMax          : 83
+Wear                    : 0
+WriteErrorsCorrected    :
+WriteErrorsTotal        :
+WriteErrorsUncorrected  :
+WriteLatencyMax         : 449
+PSComputerName          :
+CimClass                : root/microsoft/windows/storage:MSFT_StorageReliabilityCounter
+CimInstanceProperties   : {ObjectId, PassThroughClass, PassThroughIds, PassThroughNamespace...}
+CimSystemProperties     : Microsoft.Management.Infrastructure.CimSystemProperties</code></pre>
+<p>Interpretation: 50°C current, 83°C reported maximum, 0% Windows Wear. Peak latency values (ms) are not averages or proof of failure. Blank hours and error fields remain unknown. The earlier 100% estimate was conditional on trusting Wear; this assumption was later disproved for two other models.</p>
+<h3>Optional GUI cross-check (not executed)</h3>
+<p>Windows 11 Settings → System → Storage → Advanced storage settings → Disks &amp; volumes → select disk → Properties → Drive health, if offered. Driver and device support determine availability.</p>
+</div>
+</details>
+<details class="entry" id="windows-report">
+<summary><span class="entry-id">Procedure 04</span><span class="entry-title">Windows report script</span></summary>
+<div class="entry-body">
+<p>This is the report used for the recorded Windows checks. Interpret its calculated life value alongside the drive-specific SMART evidence.</p>
+<pre tabindex="0" aria-label="Complete Windows report script"><code>$DiskReport = foreach ($Disk in Get-PhysicalDisk) {
+
+    $SMART = $null
+
+    try {
+        $SMART = $Disk | Get-StorageReliabilityCounter -ErrorAction Stop
+    }
+    catch {
+        Write-Warning "Unable to retrieve SMART data for $($Disk.FriendlyName)"
+    }
+
+    # Validate SSD wear information
+    $WearPercent = $null
+
+    if (
+        $Disk.MediaType -eq "SSD" -and
+        $null -ne $SMART -and
+        $null -ne $SMART.Wear -and
+        $SMART.Wear -ge 0 -and
+        $SMART.Wear -le 100
+    ) {
+        $WearPercent = [int]$SMART.Wear
+    }
+
+    # Calculate estimated remaining SSD endurance
+    $LifeRemaining = if ($null -ne $WearPercent) {
+        100 - $WearPercent
+    }
+    else {
+        "N/A"
+    }
+
+    # Generate disk health report
+    [PSCustomObject]@{
+        DiskName          = $Disk.FriendlyName
+        MediaType         = $Disk.MediaType
+        HealthStatus      = $Disk.HealthStatus
+        OperationalStatus = $Disk.OperationalStatus
+
+        WearPercent       = if ($null -ne $WearPercent) {
+            "$WearPercent%"
+        } else {
+            "N/A"
+        }
+
+        EstimatedLifeLeft = if ($LifeRemaining -ne "N/A") {
+            "$LifeRemaining%"
+        } else {
+            "N/A"
+        }
+
+        TemperatureC      = if ($null -ne $SMART -and
+                               $null -ne $SMART.Temperature) {
+            $SMART.Temperature
+        } else {
+            "N/A"
+        }
+
+        PowerOnHours      = if ($null -ne $SMART -and
+                               $null -ne $SMART.PowerOnHours) {
+            $SMART.PowerOnHours
+        } else {
+            "N/A"
+        }
+
+        ReadErrors        = if ($null -ne $SMART -and
+                               $null -ne $SMART.ReadErrorsUncorrected) {
+            $SMART.ReadErrorsUncorrected
+        } else {
+            "N/A"
+        }
+
+        WriteErrors       = if ($null -ne $SMART -and
+                                $null -ne $SMART.WriteErrorsUncorrected) {
+            $SMART.WriteErrorsUncorrected
+        } else {
+            "N/A"
+        }
+    }
+}
+
+$DiskReport | Format-List</code></pre>
+<h3>Field interpretation and failure handling</h3>
+<p>The try/catch prevents one unreadable drive from terminating the entire report. It does not reveal the specific exception because the catch prints a generic warning. The SSD-only filter avoids assigning a fabricated endurance percentage to an HDD. The output object is retained in $DiskReport for export.</p>
+<h3>If a warning appears — repeat raw diagnostic</h3>
+<pre tabindex="0" aria-label="Reliability counter diagnostic"><code>Get-PhysicalDisk | Get-StorageReliabilityCounter -ErrorAction Stop | Format-List *</code></pre>
+<p>If the query fails, preserve the full exception and verify elevation. Do not change storage configuration simply to obtain the values. The script can show Healthy and OK with no reliability counters, and a zero wear value may be unreliable even when the other fields are populated.</p>
+<h3>Engineering correction</h3>
+<p>Treat WearPercent as WindowsReportedWear and EstimatedLifeLeft as WindowsDerivedEndurance in interpretation. The original source is retained unchanged; a user-facing overall health percentage must come from an appropriate drive-specific source, with its limitations documented.</p>
+</div>
+</details>
+<details class="entry" id="windows-history">
+<summary><span class="entry-id">Evidence 01</span><span class="entry-title">Windows report execution history</span></summary>
+<div class="entry-body">
+<h3>Attempt 1 — C:\Users\Dell</h3>
+<pre tabindex="0" aria-label="Observed Windows report results"><code>WARNING: Unable to retrieve SMART data for KBG40ZNS256G NVMe KIOXIA 256GB
+DiskName          : KBG40ZNS256G NVMe KIOXIA 256GB
+MediaType         : SSD
+HealthStatus      : Healthy
+OperationalStatus : OK
+WearPercent       : N/A
+EstimatedLifeLeft : N/A
+TemperatureC      : N/A
+PowerOnHours      : N/A
+ReadErrors        : N/A
+WriteErrors       : N/A</code></pre>
+<p>The generic warning did not reveal the root exception. Elevation was suspected because of differing session paths. The administrator check was suggested; no True/False output was supplied, so permissions are a plausible cause, not a proven root cause.</p>
+<h3>Attempt 2 — C:\Windows\system32</h3>
+<pre tabindex="0" aria-label="Observed Windows report results"><code>DiskName          : KBG40ZNS256G NVMe KIOXIA 256GB
+MediaType         : SSD
+HealthStatus      : Healthy
+OperationalStatus : OK
+WearPercent       : 0%
+EstimatedLifeLeft : 100%
+TemperatureC      : 42
+PowerOnHours      : N/A
+ReadErrors        : N/A
+WriteErrors       : N/A</code></pre>
+<p>The same script then succeeded without the warning. Temperature moved from 50°C to 42°C between measurements. The 100% value is a Windows-derived estimate only; this 256 GB KIOXIA was not independently compared with Sentinel in the supplied evidence. It is distinct from the later 512 GB model.</p>
+<h3>Operational interpretation</h3>
+<p>Healthy / OK is reassuring, but no unsupported counter can be treated as a measured zero. For HDDs there is no universal endurance percentage. For either media type, use drive-appropriate SMART indicators, trend counters and back up data.</p>
+</div>
+</details>
+</section>
+<section class="chapter" id="txt-reports" aria-labelledby="txt-reports-heading">
+<h2 id="txt-reports-heading"><span class="chapter-number">04</span> TXT report export and verification</h2>
+<h3>Option A — fixed file name (suggested)</h3>
+<pre tabindex="0" aria-label="TXT report export and verification"><code># Set report location
+$ReportPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "SSD_Health_Report.txt"
+# Export results to TXT
+$DiskReport | Format-List | Out-File -FilePath $ReportPath -Encoding UTF8 -Width 200
+# Confirm saved location
+Write-Host "Report saved successfully: $ReportPath" -ForegroundColor Green</code></pre>
+<p>Run in the same session that populated $DiskReport. This overwrites the prior file with the same name; use Option B for trend evidence.</p>
+<h3>Option B — timestamped report (executed)</h3>
+<pre tabindex="0" aria-label="TXT report export and verification"><code># Generate timestamp
+$Timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+# Define report path
+$Desktop = [Environment]::GetFolderPath("Desktop")
+$ReportPath = Join-Path $Desktop "SSD_Health_Report_$Timestamp.txt"
+# Export report
+$DiskReport |
+    Format-List |
+    Out-File -FilePath $ReportPath -Encoding UTF8 -Width 200
+# Display confirmation
+Write-Host "SSD health report saved successfully!" -ForegroundColor Green
+Write-Host "Location: $ReportPath" -ForegroundColor Cyan</code></pre>
+<h3>Actual console output</h3>
+<pre tabindex="0" aria-label="TXT report export and verification"><code>SSD health report saved successfully!
+Location: C:\Users\Dell\Desktop\SSD_Health_Report_2026-11-11_22-18-18.txt</code></pre>
+<h3>Option C — verify and open (proposed)</h3>
+<pre tabindex="0" aria-label="TXT report export and verification"><code>Test-Path -LiteralPath $ReportPath
+Get-Item -LiteralPath $ReportPath | Select-Object FullName,Length,LastWriteTime
+Get-Content -LiteralPath $ReportPath
+Invoke-Item $ReportPath</code></pre>
+<p>Expected: True, a nonempty TXT file and the two disk records from the same run. The original conversation suggested Invoke-Item; verification commands are added here because the console message alone does not independently prove file contents. No actual TXT file was supplied.</p>
+</section>
+<section class="chapter" id="smart-evidence" aria-labelledby="smart-evidence-heading">
+<h2 id="smart-evidence-heading"><span class="chapter-number">05</span> Drive-native SMART evidence</h2>
+<p>The Windows report and the Hard Disk Sentinel screenshots below were recorded on 11 November 2026. Open a screenshot to inspect the original at full size.</p>
+<details class="entry" id="two-drive-report">
+<summary><span class="entry-id">Evidence 02</span><span class="entry-title">Two-drive Windows results and discrepancy</span></summary>
+<div class="entry-body">
+<h3>Actual Windows PowerShell 5.1 report</h3>
+<pre tabindex="0" aria-label="Two-drive Windows and Sentinel comparison"><code>DiskName          : INTEL SSDSCKKF256G8H
+MediaType         : SSD
+HealthStatus      : Healthy
+OperationalStatus : OK
+WearPercent       : 0%
+EstimatedLifeLeft : 100%
+TemperatureC      : 46
+PowerOnHours      : 3208
+ReadErrors        : 0
+WriteErrors       : N/A
+
+DiskName          : KXG70ZNV512G NVMe KIOXIA 512GB
+MediaType         : SSD
+HealthStatus      : Healthy
+OperationalStatus : OK
+WearPercent       : 0%
+EstimatedLifeLeft : 100%
+TemperatureC      : 42
+PowerOnHours      : N/A
+ReadErrors        : N/A
+WriteErrors       : N/A</code></pre>
+<h3>Reconciliation with Hard Disk Sentinel</h3>
+<div class="table-scroll" role="region" aria-label="Two-drive Windows and Sentinel comparison" tabindex="0">
+<table>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Intel SATA</th><th scope="col">KIOXIA NVMe</th></tr></thead>
+<tbody>
+<tr><td>Windows-derived life</td><td>100%</td><td>100%</td></tr>
+<tr><td>Sentinel health</td><td>74%</td><td>90%</td></tr>
+<tr><td>SMART source</td><td>#201 normalized value 74</td><td>Percentage Used 10</td></tr>
+<tr><td>Correct drive-reported estimate</td><td>74% remaining</td><td>90% remaining</td></tr>
+<tr><td>Why discrepancy matters</td><td>Windows Wear 0 conflicts with drive-specific attribute</td><td>Windows Wear 0 conflicts with NVMe log</td></tr>
+</tbody>
+</table>
+</div>
+<p>The arithmetic was correct but its input was not representative of drive-native wear. The exact reason Windows reports zero (driver mapping, provider behavior or other implementation issue) was not established. Do not claim a specific Windows bug without evidence.</p>
+</div>
+</details>
+<details class="entry" id="intel-overview">
+<summary><span class="entry-id">Evidence 03</span><span class="entry-title">Intel SATA SSD overview</span></summary>
+<div class="entry-body">
+<figure><a href="assets/runbook-volume-03/intel-sata-overview.png"><img src="assets/runbook-volume-03/intel-sata-overview.png" width="1361" height="867" alt="Hard Disk Sentinel shows 74% health, 100% performance and 2,147 communication errors for the Intel SATA SSD." loading="lazy"></a>
+<figcaption>Figure 1. Hard Disk Sentinel 6.40 PRO, Intel SSD selected. Captured status 11 November 2026, 10:22:21 PM.</figcaption></figure>
+<div class="table-scroll" role="region" aria-label="Intel SATA SSD overview" tabindex="0">
+<table>
+<thead><tr><th scope="col">Field</th><th scope="col">Observed value</th></tr></thead>
+<tbody>
+<tr><td>Health / performance</td><td>74% Good / 100% Excellent</td></tr>
+<tr><td>Power-on time</td><td>133 days, 16 hours (3,208 hours)</td></tr>
+<tr><td>Estimated remaining lifetime</td><td>926 days (Sentinel prediction, not a guarantee)</td></tr>
+<tr><td>Lifetime writes</td><td>40.31 TB (displayed by Sentinel)</td></tr>
+<tr><td>Communication errors</td><td>2,147 recorded</td></tr>
+<tr><td>Health calculation basis</td><td>#201 SSD Life Left; TRIM supported and enabled</td></tr>
+</tbody>
+</table>
+</div>
+<p>The overview recommends monitoring and checking connections if crashes, reboots, blue screens or inaccessible files/folders occur. The communication counter is historical; a loose connector, controller/interface problem or other historical cause is possible. The screenshot does not show whether the counter is increasing. Avoid opening hardware without approval; use appropriate service procedures.</p>
+</div>
+</details>
+<details class="entry" id="intel-smart">
+<summary><span class="entry-id">Evidence 04</span><span class="entry-title">Intel SATA SMART attributes</span></summary>
+<div class="entry-body">
+<figure><a href="assets/runbook-volume-03/intel-sata-smart.png"><img src="assets/runbook-volume-03/intel-sata-smart.png" width="1900" height="977" alt="Intel SMART attributes show SSD Life Left at 74 and UltraDMA CRC Error Count at hexadecimal 863." loading="lazy"></a>
+<figcaption>Figure 2. Intel SMART attributes, including #201 SSD Life Left and #199 UltraDMA CRC Error Count.</figcaption></figure>
+<div class="table-scroll" role="region" aria-label="Intel SATA SMART attributes" tabindex="0">
+<table>
+<thead><tr><th scope="col">Attribute</th><th scope="col">Current / raw evidence</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><td>#201 SSD Life Left</td><td>74; worst 74; threshold 5; raw 0x4A</td><td>74% remaining per model-specific interpretation</td></tr>
+<tr><td>#199 UltraDMA CRC Error Count</td><td>raw 0x863 = 2,147</td><td>Interface errors, not media errors</td></tr>
+<tr><td>#9 Power On Time Count</td><td>raw 0xC88 = 3,208</td><td>Agrees with Windows</td></tr>
+<tr><td>#5 Reallocated Sectors Count</td><td>raw 0</td><td>No reallocations reported</td></tr>
+<tr><td>#187 / #198 Uncorrectable errors</td><td>raw 0 / 0</td><td>No such errors reported</td></tr>
+<tr><td>#173 Erase Count</td><td>normalized 90</td><td>Not the basis of the 74% health score</td></tr>
+<tr><td>#241 / #242 data written / read</td><td>41,280.25 GB / 58,999.53 GB</td><td>As displayed by Sentinel</td></tr>
+</tbody>
+</table>
+</div>
+<p>The normalized #201 VALUE is the source used in the custom script. Its raw hexadecimal field also equals 74 here, but raw and normalized values are not interchangeable across drives. 100 − 74 = 26% consumed. The score is not a probability of failure or a guaranteed lifetime. Preserve the CRC counter and compare later readings before diagnosing an ongoing fault.</p>
+</div>
+</details>
+<details class="entry" id="kioxia-smart">
+<summary><span class="entry-id">Evidence 05</span><span class="entry-title">KIOXIA NVMe SMART attributes</span></summary>
+<div class="entry-body">
+<figure><a href="assets/runbook-volume-03/kioxia-nvme-smart.png"><img src="assets/runbook-volume-03/kioxia-nvme-smart.png" width="1907" height="987" alt="The KIOXIA NVMe SMART log shows 10% endurance used, 100% spare, zero critical warnings and zero media errors." loading="lazy"></a>
+<figcaption>Figure 3. KIOXIA KXG70ZNV512G NVMe SMART/Health log. Sidebar health = 90%.</figcaption></figure>
+<div class="table-scroll" role="region" aria-label="KIOXIA NVMe SMART attributes" tabindex="0">
+<table>
+<thead><tr><th scope="col">NVMe field</th><th scope="col">Observed</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><td>Percentage Used</td><td>10</td><td>100 − 10 = 90% endurance remaining</td></tr>
+<tr><td>Available Spare / threshold</td><td>100% / 50%</td><td>Above threshold</td></tr>
+<tr><td>Critical Warning / media errors</td><td>0 / 0</td><td>No reported critical warning or media integrity errors</td></tr>
+<tr><td>Composite temperature</td><td>318 K (≈45°C)</td><td>Snapshot; workload not established</td></tr>
+<tr><td>Power On Hours / Power Cycles</td><td>8,587 / 1,160</td><td>Lifetime counters</td></tr>
+<tr><td>Unsafe Shutdowns / error log entries</td><td>162 / 87</td><td>Historical; inspect if increasing</td></tr>
+<tr><td>Data Units Read / Written (512,000 B)</td><td>96,741,563 / 109,658,284</td><td>Native host data counters</td></tr>
+<tr><td>Controller busy time</td><td>3,532 minutes</td><td>Historical activity</td></tr>
+<tr><td>Warning / critical temperature time</td><td>0 / 0 minutes</td><td>No such time recorded</td></tr>
+<tr><td>Thermal mgmt transitions 1 / 2</td><td>11 / 0</td><td>852 / 0 seconds in levels 1 / 2</td></tr>
+</tbody>
+</table>
+</div>
+<p>An error-log entry is not necessarily a bad sector; detailed error status is needed. Unsafe shutdowns indicate shutdown notifications were not received as expected, not confirmed damage. The zero media error value is reassuring. Neither drive is shown to require immediate replacement; maintain backups and monitor changes.</p>
+</div>
+</details>
+</section>
+<section class="chapter" id="smartctl-validation" aria-labelledby="smartctl-validation-heading">
+<h2 id="smartctl-validation-heading"><span class="chapter-number">06</span> Validate the smartctl report</h2>
+<p>The following procedures await execution on the target. The expected Intel and KIOXIA values come from the historical screenshots.</p>
+<details class="entry" id="smartctl-setup">
+<summary><span class="entry-id">Procedure 06</span><span class="entry-title">Install and locate smartmontools</span></summary>
+<div class="entry-body">
+<h3>Step 6 — obtain the official Windows package</h3>
+<p>Open <a href="https://www.smartmontools.org/">the official smartmontools project</a> and follow its download instructions for Windows. Select the installer matching the system architecture. The earlier chat referenced the 7.5 distribution, but do not assume a specific latest version. Verify the downloaded publisher/checksum against official release information when available. Install with authorized elevation, following the package prompts. Avoid enabling a continuous smartd monitoring service if the only goal is on-demand reporting.</p>
+<h3>Step 7 — discover the installed executable</h3>
+<h4>Original suggested check (not yet executed)</h4>
+<pre tabindex="0" aria-label="Locate smartctl"><code>$Paths = @(
+    "$env:ProgramFiles\smartmontools\bin\smartctl.exe",
+    "${env:ProgramFiles(x86)}\smartmontools\bin\smartctl.exe"
+)
+
+$Paths | ForEach-Object {
+    [PSCustomObject]@{
+        Path      = $_
+        Installed = Test-Path -LiteralPath $_
+    }
+} | Format-Table -AutoSize</code></pre>
+<p>Expected: True for a standard installation path; False for other candidate paths. Both False does not rule out a custom installation. The original script also looks for smartctl.exe on PATH.</p>
+<h4>Confirm executable and version (proposed)</h4>
+<pre tabindex="0" aria-label="Locate smartctl"><code>Get-Command smartctl.exe -ErrorAction SilentlyContinue
+$Smartctl = "$env:ProgramFiles\smartmontools\bin\smartctl.exe"
+# If installed elsewhere, replace the path with the actual location.
+Test-Path -LiteralPath $Smartctl -PathType Leaf
+&amp; $Smartctl --version</code></pre>
+<p>Expected: True and the installed smartctl version/build details. If not found, use the actual install path or return to Step 6. Do not download executables from unverified mirrors. No installation or smartctl version output was provided in the conversation.</p>
+</div>
+</details>
+<details class="entry" id="native-queries">
+<summary><span class="entry-id">Procedure 07</span><span class="entry-title">Discover devices and read native SMART</span></summary>
+<div class="entry-body">
+<h3>Step 8 — enumerate devices</h3>
+<pre tabindex="0" aria-label="Read drive-native SMART"><code>&amp; $Smartctl --scan-open
+&amp; $Smartctl --scan-open -j</code></pre>
+<p>Expected: device names and types. Example only: /dev/sda with type ata or sat; an NVMe device with type nvme. Actual names and types must come from the scan, not from the example or Windows disk numbers. If no devices appear, verify administrator access and driver support.</p>
+<h3>Step 9 — inspect the human-readable results</h3>
+<pre tabindex="0" aria-label="Read drive-native SMART"><code>$Devices = ((&amp; $Smartctl --scan-open -j) -join "`n" | ConvertFrom-Json).devices
+$Devices | Format-Table name,type,protocol -AutoSize
+foreach ($Device in $Devices) {
+    &amp; $Smartctl -a -d $Device.type $Device.name
+    "smartctl exit status: $LASTEXITCODE"
+}</code></pre>
+<p>Expected: Intel model and ATA SMART table; KIOXIA model and NVMe SMART/Health log. The exit status is a bitmask; nonzero may signal a warning or a failed query. Read the returned text and status rather than assuming every nonzero code is fatal. If a device cannot be opened, do not change controller modes; document the limitation.</p>
+<h3>Step 10 — confirm the exact JSON data source</h3>
+<pre tabindex="0" aria-label="Read drive-native SMART"><code>foreach ($Device in $Devices) {
+    $Json = (&amp; $Smartctl -a -j -d $Device.type $Device.name) -join "`n"
+    $Exit = $LASTEXITCODE
+    $Data = $Json | ConvertFrom-Json -ErrorAction Stop
+    $Data.model_name
+    "Exit status: $Exit"
+    $Data.ata_smart_attributes.table |
+        Where-Object { $_.id -in 199,201 } | Format-List *
+    $Data.nvme_smart_health_information_log | Format-List *
+}</code></pre>
+<p>Expected based on historical screenshots: Intel attribute 201 value 74 and attribute 199 raw.value 2147; NVMe percentage_used 10, media_errors 0, power_on_hours 8587. Values may change between runs. A blank/missing object is not a zero. The custom script uses these JSON fields rather than parsing the formatted display.</p>
+</div>
+</details>
+<details class="entry" id="detailed-report">
+<summary><span class="entry-id">Procedure 08</span><span class="entry-title">Run the detailed SSD report</span></summary>
+<div class="entry-body">
+<p>Create a plain-text file named <code>Get-SSDHealth-SMART.ps1</code> on the Desktop in an approved editor. Copy the complete code from <a href="#smart-source">Appendix A</a>. In Notepad, choose All Files and UTF-8 so the file keeps its <code>.ps1</code> extension.</p>
+<h3>Step 11 — run in elevated Windows PowerShell</h3>
+<pre tabindex="0" aria-label="Expected smartctl report fields"><code>Set-Location ([Environment]::GetFolderPath("Desktop"))
+Get-Item .\Get-SSDHealth-SMART.ps1
+Get-ExecutionPolicy -List
+# Only if allowed and needed in this session:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
+.\Get-SSDHealth-SMART.ps1</code></pre>
+<p>RemoteSigned is process-scoped and expires when this PowerShell session closes. Group Policy may override it; do not bypass organizational policy. For a downloaded file blocked by zone marking, review its source and obtain approval before unblocking. The locally recreated file does not require downloading a script.</p>
+<h3>Supported parameters (alternatives)</h3>
+<pre tabindex="0" aria-label="Expected smartctl report fields"><code># Optional explicit executable path:
+.\Get-SSDHealth-SMART.ps1 -SmartctlPath 'C:\Program Files\smartmontools\bin\smartctl.exe'
+# Optional report directory:
+.\Get-SSDHealth-SMART.ps1 -OutputDirectory 'C:\Reports'
+# Optional single device (replace example name/type with scan results):
+.\Get-SSDHealth-SMART.ps1 -DevicePath '/dev/sda' -DeviceType 'sat' </code></pre>
+<div class="table-scroll" role="region" aria-label="Expected smartctl report fields" tabindex="0">
+<table>
+<thead><tr><th scope="col">Expected field (illustrative)</th><th scope="col">Intel</th><th scope="col">KIOXIA</th></tr></thead>
+<tbody>
+<tr><td>Protocol</td><td>ATA / other</td><td>NVMe</td></tr>
+<tr><td>EstimatedEnduranceRemaining</td><td>74%</td><td>90%</td></tr>
+<tr><td>EstimatedEnduranceUsed</td><td>26%</td><td>10%</td></tr>
+<tr><td>PercentageSource</td><td>Intel ATA SMART #201 normalized VALUE</td><td>NVMe SMART Percentage Used</td></tr>
+<tr><td>TemperatureC / PowerOnHours</td><td>46 / 3208</td><td>45 / 8587</td></tr>
+<tr><td>SataInterfaceCrcErrors</td><td>2147</td><td>N/A</td></tr>
+<tr><td>NvmeMediaErrors / ErrorLogEntries</td><td>N/A / N/A</td><td>0 / 87</td></tr>
+<tr><td>NvmeUnsafeShutdowns / spare</td><td>N/A / N/A</td><td>162 / 100%</td></tr>
+</tbody>
+</table>
+</div>
+<p>The script should print a report and save SSD_SMART_Health_&lt;timestamp&gt;.txt. SmartOverallStatus must come from the actual query; no SMART PASSED result has been captured from smartctl yet. Original script does not include Windows HealthStatus or OperationalStatus; use <a href="#baseline">the Windows baseline</a> and <a href="#windows-report">report</a> alongside it. It does not reproduce all proprietary Sentinel health rules.</p>
+</div>
+</details>
+</section>
+<section class="chapter" id="resource-checks" aria-labelledby="resource-checks-heading">
+<h2 id="resource-checks-heading"><span class="chapter-number">07</span> Resource consumption and background checks</h2>
+<p>smartctl is an on-demand command-line process; smartd is a separate continuous monitor if configured. Hard Disk Sentinel can remain active for periodic monitoring. The on-demand approach avoids persistent smartctl resource use after the command exits. No comparative CPU/RAM benchmark was performed; relative resource use depends on polling interval and configuration.</p>
+<h3>Step 12 — original process query (executed)</h3>
+<pre tabindex="0" aria-label="Process and service checks"><code>Get-Process |
+Where-Object {
+    $_.ProcessName -match 'smartctl|smartd|HDSentinel'
+} |
+Select-Object ProcessName,
+    @{Name='RAM_MB';Expression={
+        [math]::Round($_.WorkingSet64 / 1MB, 2)
+    }},
+    CPU</code></pre>
+<h3>Step 13 — original service query (executed)</h3>
+<pre tabindex="0" aria-label="Process and service checks"><code>Get-Service |
+Where-Object {
+    $_.Name -match 'smartd' -or
+    $_.DisplayName -match 'smartmontools'
+} |
+Select-Object Name, Status, StartType</code></pre>
+<h3>Actual result (abbreviated prompt, no matching rows)</h3>
+<pre tabindex="0" aria-label="Process and service checks"><code>PS C:\Windows\system32&gt; [process query]
+[no output]
+PS C:\Windows\system32&gt; [service query]
+[no output]</code></pre>
+<p>No matching process or service was detected at the time of the query. This does not establish that smartmontools is installed or uninstalled, nor exclude a differently named process, scheduled task or service. RAM_MB uses working-set bytes divided by 1 MiB; CPU is cumulative processor seconds, not instantaneous CPU percentage.</p>
+<h3>Verify the installation</h3>
+<p>Run the <a href="#smartctl-setup">installation path check</a> and then run --version. For continuous alerting, evaluate the Intel CRC counter trend and approved monitoring requirements before enabling smartd or Sentinel. Do not disable existing enterprise monitoring without authorization.</p>
+</section>
+<section class="chapter" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+<h2 id="troubleshooting-heading"><span class="chapter-number">08</span> Troubleshooting and acceptance</h2>
+<div class="table-scroll" role="region" aria-label="Troubleshooting and acceptance criteria" tabindex="0">
+<table>
+<thead><tr><th scope="col">Condition</th><th scope="col">Action / acceptance criterion</th></tr></thead>
+<tbody>
+<tr><td>Windows wear = 0 but SMART differs</td><td>Preserve both values; use drive-native source for endurance. Never report Windows estimate as verified health.</td></tr>
+<tr><td>Get-StorageReliabilityCounter warning</td><td>Verify elevation; repeat with -ErrorAction Stop; preserve actual exception.</td></tr>
+<tr><td>smartctl not found</td><td>Check PATH and candidate paths; supply -SmartctlPath; verify --version.</td></tr>
+<tr><td>Scan empty or query fails</td><td>Verify elevation; check scan output, supported device type and driver. Do not alter RAID/VMD settings.</td></tr>
+<tr><td>JSON missing or parse failure</td><td>Run human-readable -a query, preserve exit status and output; mark affected values unknown.</td></tr>
+<tr><td>CRC count increases</td><td>Back up, investigate SATA interface/connector and controller; escalate on repeated errors or symptoms.</td></tr>
+<tr><td>NVMe critical warning or media errors</td><td>Prioritize backup, investigate detailed SMART/error logs; escalate promptly.</td></tr>
+<tr><td>TXT missing</td><td>Verify directory permissions, Test-Path and Get-Content; use an approved writable path.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Acceptance and outstanding issues</h3>
+<p>Confirm both model identities; compare live #201 or Percentage Used with the report; retain raw SMART and timestamped TXT; record the exit status and any missing fields; verify report opens. The earlier 74% and 90% are historical comparison values, not guaranteed live results. If the numbers differ, inspect raw fields before concluding a defect. Do not mark validation passed until run on the target.</p>
+<p>Original script limitations: it discards the native smartctl exit bitmask and may emit an N/A record after an unsuccessful query if JSON is still parseable. Its 255 comment is inaccurate: NVMe can use 255 for saturated usage; the original intentionally returns N/A at 255. Review before general deployment. Other ATA models need their own validated mapping. No Windows runtime test was performed here.</p>
+<h3>Technical references</h3>
+<ul><li><a href="https://learn.microsoft.com/en-us/powershell/module/storage/get-storagereliabilitycounter">Microsoft Learn · Get-StorageReliabilityCounter</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-storagereliabilitycounter">Microsoft Learn · MSFT_StorageReliabilityCounter</a></li>
+<li><a href="https://forum.hdsentinel.com/help/en/52_cond.html">Hard Disk Sentinel · Health calculation</a></li>
+<li><a href="https://www.hdsentinel.com/help/en/10_overview.html">Hard Disk Sentinel · Overview</a></li>
+<li><a href="https://www.smartmontools.org/">smartmontools project</a></li>
+<li><a href="https://www.smartmontools.org/static/doxygen/">smartmontools source documentation</a></li></ul>
+</section>
+<section class="chapter" id="appendix" aria-labelledby="appendix-heading">
+<h2 id="appendix-heading"><span class="chapter-number">09</span> Appendix A · Original SMART script</h2>
+<p>The complete PowerShell 5.1 source is reproduced below. Target validation is pending. Review the <a href="#troubleshooting">known limitations</a> before interpreting a report.</p>
+<details class="entry" id="smart-source">
+<summary><span class="entry-id">Source</span><span class="entry-title">Get-SSDHealth-SMART.ps1</span></summary>
+<div class="entry-body">
+<pre tabindex="0" aria-label="Original Get-SSDHealth-SMART.ps1 source"><code>#Requires -Version 5.1
+&lt;#
+.SYNOPSIS
+    Read-only SSD endurance and SMART health report for Windows PowerShell 5.1.
+
+.DESCRIPTION
+    Uses smartctl (smartmontools) to read drive-native SMART data instead of
+    relying on the Windows Get-StorageReliabilityCounter Wear field.
+
+    For the two SSD models verified in Hard Disk Sentinel:
+      - INTEL SSDSCKKF256G8H: ATA SMART attribute 201 (normalized SSD Life Left)
+      - KIOXIA KXG70ZNV512G: NVMe Percentage Used (100 - Percentage Used)
+
+    Other NVMe SSDs with a valid Percentage Used value are also supported.
+    Other ATA/SATA SSDs are reported without a derived percentage, because
+    vendor-specific SMART attribute meanings are not interchangeable.
+
+    A remaining-endurance estimate is NOT an overall failure-probability or
+    disk-health score. Missing values appear as N/A; they are never treated
+    as zero. No tests, writes, SMART resets, or device changes are performed.
+
+.EXAMPLE
+    .\Get-SSDHealth-SMART.ps1
+
+.EXAMPLE
+    .\Get-SSDHealth-SMART.ps1 -SmartctlPath 'C:\Program Files\smartmontools\bin\smartctl.exe'
+
+.EXAMPLE
+    .\Get-SSDHealth-SMART.ps1 -DevicePath '/dev/sda' -DeviceType 'sat'
+#&gt;
+
+[CmdletBinding()]
+param(
+    [string] $SmartctlPath,
+    [string] $OutputDirectory = [Environment]::GetFolderPath('Desktop'),
+    [string] $DevicePath,
+    [string] $DeviceType = 'auto'
+)
+
+function Find-Smartctl {
+    param([string] $RequestedPath)
+
+    if (-not [string]::IsNullOrWhiteSpace($RequestedPath)) {
+        if (Test-Path -LiteralPath $RequestedPath -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $RequestedPath).Path
+        }
+        throw "smartctl.exe was not found at: $RequestedPath"
+    }
+    $cmd = Get-Command 'smartctl.exe' -ErrorAction SilentlyContinue
+    if ($null -ne $cmd) {
+        return $cmd.Source
+    }
+
+    $locations = @()
+    if ($env:ProgramFiles) {
+        $locations += (Join-Path $env:ProgramFiles 'smartmontools\bin\smartctl.exe')
+    }
+    if (${env:ProgramFiles(x86)}) {
+        $locations += (Join-Path ${env:ProgramFiles(x86)} 'smartmontools\bin\smartctl.exe')
+    }
+
+    foreach ($candidate in $locations) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return $candidate
+        }
+    }
+
+    throw @'
+smartctl.exe was not found. Install the official smartmontools package,
+then rerun this script as Administrator. Alternatively specify -SmartctlPath.
+Official project: https://www.smartmontools.org/
+'@
+}
+
+function Invoke-SmartctlJson {
+    param([string[]] $Arguments)
+
+    # smartctl may return a nonzero process code when a drive reports a SMART
+    # warning; valid JSON should still be parsed and its contents inspected.
+    $outputLines = &amp; $script:SmartctlExecutable @Arguments
+    if (-not $outputLines) {
+        throw "smartctl returned no output for: $($Arguments -join ' ')"
+    }
+
+    try {
+        return (($outputLines -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop)
+    }
+    catch {
+        throw "Could not parse smartctl JSON for: $($Arguments -join ' '). $($_.Exception.Message)"
+    }
+}
+
+function Get-AtaAttribute {
+    param($SmartData, [int] $Id)
+    if ($null -eq $SmartData.ata_smart_attributes -or
+        $null -eq $SmartData.ata_smart_attributes.table) {
+        return $null
+    }
+    return ($SmartData.ata_smart_attributes.table |
+        Where-Object { $_.id -eq $Id } |
+        Select-Object -First 1)
+}
+
+function Format-Optional {
+    param($Value)
+    if ($null -eq $Value -or [string]::IsNullOrWhiteSpace([string] $Value)) {
+        return 'N/A'
+    }
+    return $Value
+}
+
+try {
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Write-Warning 'Run PowerShell as Administrator for reliable SMART access.'
+    }
+}
+catch {
+    Write-Warning 'Unable to check administrator privileges.'
+}
+
+try {
+    $script:SmartctlExecutable = Find-Smartctl -RequestedPath $SmartctlPath
+}
+catch {
+    Write-Error $_.Exception.Message
+    return
+}
+
+try {
+    if (-not [string]::IsNullOrWhiteSpace($DevicePath)) {
+        $devices = @([PSCustomObject]@{ name = $DevicePath; type = $DeviceType })
+    }
+    else {
+        $scan = Invoke-SmartctlJson -Arguments @('--scan-open', '-j')
+        $devices = @($scan.devices | Where-Object { $null -ne $_ -and $_.name })
+        if ($devices.Count -eq 0) {
+            throw 'smartctl did not discover any disks. A storage controller/RAID driver may block SMART access. Try -DevicePath and -DeviceType after identifying the device with smartctl --scan-open.'
+        }
+    }
+}
+catch {
+    Write-Error $_.Exception.Message
+    return
+}
+
+$results = @(
+    foreach ($device in $devices) {
+        $deviceName = [string] $device.name
+        $deviceDriver = if ($device.type) { [string] $device.type } else { 'auto' }
+
+        try {
+            $data = Invoke-SmartctlJson -Arguments @('-a', '-j', '-d', $deviceDriver, $deviceName)
+        }
+        catch {
+            Write-Warning "Could not read SMART for $deviceName : $($_.Exception.Message)"
+            continue
+        }
+
+        $model = if ($data.model_name) { [string] $data.model_name } else { $deviceName }
+        $nvme = $data.nvme_smart_health_information_log
+        $isNvme = ($null -ne $nvme)
+        $notes = New-Object 'System.Collections.Generic.List[string]'
+
+        $remaining = $null
+        $wearUsed = $null
+        $calculation = 'No validated model-specific endurance indicator'
+        $temperature = $null
+        $powerOnHours = $null
+        $availableSpare = $null
+        $criticalWarnings = $null
+        $mediaErrors = $null
+        $errorEntries = $null
+        $unsafeShutdowns = $null
+        $interfaceCrcErrors = $null
+
+        if ($isNvme) {
+            # NVMe Percentage Used is a firmware-estimated endurance indicator.
+            # 255 is a sentinel/reserved indication, not a normal percentage.
+            if ($null -ne $nvme.percentage_used -and
+                [int] $nvme.percentage_used -ge 0 -and
+                [int] $nvme.percentage_used -lt 255) {
+                $wearUsed = [int] $nvme.percentage_used
+                $remaining = [Math]::Max(0, 100 - $wearUsed)
+                $calculation = 'NVMe SMART Percentage Used'
+            }
+
+            $temperature = $nvme.temperature
+            $powerOnHours = $nvme.power_on_hours
+            $availableSpare = $nvme.available_spare
+            $criticalWarnings = $nvme.critical_warning
+            $mediaErrors = $nvme.media_errors
+            $errorEntries = $nvme.num_err_log_entries
+            $unsafeShutdowns = $nvme.unsafe_shutdowns
+
+            if ($null -ne $criticalWarnings -and [int64] $criticalWarnings -gt 0) {
+                $notes.Add('NVMe critical warning is nonzero; investigate promptly.')
+            }
+            if ($null -ne $mediaErrors -and [int64] $mediaErrors -gt 0) {
+                $notes.Add('Media/data-integrity errors have been recorded.')
+            }
+            if ($null -ne $errorEntries -and [int64] $errorEntries -gt 0) {
+                $notes.Add('Historical NVMe error-log entries; monitor changes and inspect details.')
+            }
+            if ($null -ne $unsafeShutdowns -and [int64] $unsafeShutdowns -gt 0) {
+                $notes.Add('Historical unsafe shutdowns; monitor changes.')
+            }
+        }
+        else {
+            # This model-specific rule is verified against the INTEL
+            # SSDSCKKF256G8H SMART #201 reading shown in Hard Disk Sentinel.
+            # Do not apply the same attribute number to arbitrary ATA drives.
+            if ($model -match 'SSDSCKKF256G8H') {
+                $life = Get-AtaAttribute -SmartData $data -Id 201
+                if ($null -ne $life -and $null -ne $life.value -and
+                    [int] $life.value -ge 0 -and [int] $life.value -le 100) {
+                    $remaining = [int] $life.value
+                    $wearUsed = 100 - $remaining
+                    $calculation = 'Intel ATA SMART #201 SSD Life Left (normalized VALUE)'
+                }
+                else {
+                    $notes.Add('Intel SMART #201 was unavailable; no percentage inferred.')
+                }
+            }
+
+            if ($null -ne $data.temperature) {
+                $temperature = $data.temperature.current
+            }
+            if ($null -ne $data.power_on_time) {
+                $powerOnHours = $data.power_on_time.hours
+            }
+
+            $crc = Get-AtaAttribute -SmartData $data -Id 199
+            if ($null -ne $crc -and $null -ne $crc.raw) {
+                $interfaceCrcErrors = $crc.raw.value
+                if ($null -ne $interfaceCrcErrors -and [int64] $interfaceCrcErrors -gt 0) {
+                    $notes.Add('Historical SATA interface CRC errors; check whether count increases.')
+                }
+            }
+        }
+
+        $smartStatus = 'N/A'
+        if ($null -ne $data.smart_status -and $null -ne $data.smart_status.passed) {
+            $smartStatus = if ($data.smart_status.passed) { 'PASSED' } else { 'FAILED / WARNING' }
+            if (-not $data.smart_status.passed) {
+                $notes.Add('SMART overall status is not passing.')
+            }
+        }
+
+        [PSCustomObject]@{
+            Model                         = $model
+            Device                        = $deviceName
+            Protocol                      = if ($isNvme) { 'NVMe' } else { 'ATA / other' }
+            SmartOverallStatus            = $smartStatus
+            EstimatedEnduranceRemaining   = if ($null -ne $remaining) { "$remaining%" } else { 'N/A' }
+            EstimatedEnduranceUsed        = if ($null -ne $wearUsed) { "$wearUsed%" } else { 'N/A' }
+            PercentageSource              = $calculation
+            TemperatureC                  = Format-Optional $temperature
+            PowerOnHours                  = Format-Optional $powerOnHours
+            AvailableSparePercent         = if ($null -ne $availableSpare) { "$availableSpare%" } else { 'N/A' }
+            NvmeCriticalWarning           = Format-Optional $criticalWarnings
+            NvmeMediaErrors               = Format-Optional $mediaErrors
+            NvmeErrorLogEntries           = Format-Optional $errorEntries
+            NvmeUnsafeShutdowns           = Format-Optional $unsafeShutdowns
+            SataInterfaceCrcErrors        = Format-Optional $interfaceCrcErrors
+            Notes                         = if ($notes.Count -gt 0) { $notes -join '; ' } else { 'None from available counters' }
+        }
+    }
+)
+
+if ($results.Count -eq 0) {
+    Write-Error 'No SMART reports could be read. Run as Administrator; check smartctl --scan-open and your storage-controller support.'
+    return
+}
+
+$timestamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
+$reportPath = Join-Path $OutputDirectory "SSD_SMART_Health_$timestamp.txt"
+
+try {
+    if (-not (Test-Path -LiteralPath $OutputDirectory -PathType Container)) {
+        New-Item -ItemType Directory -Path $OutputDirectory -Force -ErrorAction Stop | Out-Null
+    }
+
+    $reportHeader = @(
+        'SSD SMART HEALTH AND ENDURANCE REPORT'
+        "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+        "Computer: $env:COMPUTERNAME"
+        'Method: smartctl read-only SMART/Health query'
+        'IMPORTANT: Estimated endurance remaining is NOT an overall failure-risk or health score.'
+        'A missing value (N/A) is never considered zero.'
+        ('=' * 68)
+        ''
+    ) -join [Environment]::NewLine
+
+    $reportBody = $results | Format-List | Out-String -Width 220
+    ($reportHeader + $reportBody) | Out-File -FilePath $reportPath -Encoding UTF8 -Width 220
+}
+catch {
+    Write-Warning "Could not save TXT report: $($_.Exception.Message)"
+    $reportPath = $null
+}
+
+Write-Host ''
+Write-Host 'SSD SMART HEALTH AND ENDURANCE REPORT' -ForegroundColor Cyan
+$results | Format-List
+
+if ($reportPath) {
+    Write-Host "TXT report saved: $reportPath" -ForegroundColor Green
+}</code></pre>
+</div>
+</details>
+</section>
+                <a class="back-link" href="#reader">Back to volume contents <span aria-hidden="true">↑</span></a>
+            </div>
+        </div>
+    </main>
+    <footer><p>&copy; 2026 Jazper Kyle Abogne. All rights reserved.</p></footer>
+</body>
+</html>
