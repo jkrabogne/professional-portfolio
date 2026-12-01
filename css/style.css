@@ -315,24 +315,135 @@
             border-top: 1px solid #334155;
         }
 
-        .runbook-feature {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px 32px;
-            margin-bottom: 20px;
+        .runbook-library {
+            padding: clamp(1rem, 3vw, 2rem);
+            background: #131e30;
+            border: 1px solid #334155;
+            border-radius: 12px;
         }
 
-        .runbook-feature h3,
-        .runbook-feature p,
-        .runbook-feature .button {
+        .knowledge-heading {
+            margin: 0 0 1rem;
+            font-size: 1.3rem;
+            line-height: 1.35;
+        }
+
+        .runbook-filters:not([hidden]) {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .runbook-filters button {
+            padding: 0.38rem 0.9rem;
+            border: 1px solid #64748b;
+            border-radius: 2rem;
+            background: transparent;
+            color: #e2e8f0;
+            font: inherit;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .runbook-filters button:hover {
+            border-color: #38bdf8;
+        }
+
+        .runbook-filters button[aria-pressed="true"] {
+            border-color: #38bdf8;
+            background: #38bdf8;
+            color: #082137;
+        }
+
+        .runbook-filters button:focus-visible,
+        .runbook-entry a:focus-visible {
+            outline: 2px solid #f8fafc;
+            outline-offset: 3px;
+        }
+
+        .runbook-filter-status {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
             margin: 0;
         }
 
-        .runbook-volume {
+        .runbook-list {
+            margin-top: 1rem;
+        }
+
+        .runbook-entry {
+            border-top: 1px solid #334155;
+            padding: 1rem 0;
+        }
+
+        .runbook-entry h4,
+        .guide-entry h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        .runbook-entry a {
+            color: #38bdf8;
+            text-decoration: underline;
+            text-decoration-color: #38bdf880;
+            text-underline-offset: 0.18em;
+        }
+
+        .runbook-entry a:hover {
+            text-decoration-color: currentColor;
+        }
+
+        .runbook-entry p {
+            max-width: 72ch;
+            margin: 0.3rem 0 0;
+            color: #cbd5e1;
+        }
+
+        .runbook-entry .runbook-tags {
             color: #94a3b8;
-            font-size: 0.8rem;
-            font-weight: bold;
+            font-size: 0.875rem;
+        }
+
+        .learning-guides,
+        .knowledge-topics {
+            margin-top: 2rem;
+        }
+
+        .guide-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+            gap: 1rem;
+        }
+
+        .guide-entry {
+            padding: 1rem 1.25rem;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            background: #131e30;
+        }
+
+        .guide-entry:target {
+            border-color: #38bdf8;
+        }
+
+        .knowledge-topics h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #38bdf8;
+        }
+
+        .knowledge-topics p {
+            margin-bottom: 0;
+        }
+
+        @media (pointer: coarse) {
+            .runbook-filters button {
+                min-height: 44px;
+            }
         }
 

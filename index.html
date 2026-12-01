@@ -13,6 +13,7 @@
     <title>Jazper Kyle Abogne | IT Portfolio</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/portfolio-search.js" defer></script>
+    <script src="js/runbook-filters.js" defer></script>
 
 </head>
 
@@ -241,76 +242,72 @@
 
 </section>
 
-<section id="runbooks">
+<section id="knowledge-base" aria-labelledby="knowledge-title">
 
-    <h2 class="section-title">Technical Knowledge Base</h2>
+    <h2 class="section-title" id="knowledge-title">Technical Knowledge Base</h2>
 
-    <article class="card runbook-feature" id="runbook-power-bi">
-        <div>
-            <span class="status">Ongoing</span>
-            <h3>Power BI for Beginners: Interactive Dashboard Fundamentals</h3>
+    <div class="runbook-library" id="runbooks">
+        <h3 class="knowledge-heading">Runbooks</h3>
+        <div class="runbook-filters" role="group" aria-label="Filter runbooks by task" hidden>
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="runbook-list">All runbooks</button>
+            <button type="button" data-filter="configure" aria-pressed="false" aria-controls="runbook-list">Setup &amp; changes</button>
+            <button type="button" data-filter="maintain" aria-pressed="false" aria-controls="runbook-list">Health checks</button>
+            <button type="button" data-filter="repair" aria-pressed="false" aria-controls="runbook-list">Troubleshooting</button>
         </div>
-    </article>
-
-    <article class="card runbook-feature" id="runbook-html-css-javascript">
-        <div>
-            <span class="status">Ongoing</span>
-            <h3>Introduction to HTML, CSS, &amp; JavaScript</h3>
+        <p class="runbook-filter-status" role="status"></p>
+        <div class="runbook-list" id="runbook-list">
+            <article class="runbook-entry" data-category="maintain">
+                <h4><a href="storage-health.html">Check SSD and HDD health</a></h4>
+                <p>Compare Windows disk status with drive-reported SMART data to assess wear.</p>
+                <p class="runbook-tags">Volume 03 &middot; Storage diagnostics &middot; PowerShell &middot; SMART</p>
+            </article>
+            <article class="runbook-entry" data-category="configure">
+                <h4><a href="domain-removal-project/dist/index.html">Move a Windows Server to a workgroup</a></h4>
+                <p>Remove the server from its domain and verify that users can still access Dynamics NAV and Business Central.</p>
+                <p class="runbook-tags">Volume 02 &middot; Windows Server &middot; Dynamics NAV &middot; Business Central</p>
+            </article>
+            <article class="runbook-entry" data-category="repair">
+                <h4><a href="runbook.html">Troubleshoot PowerShell remoting to Server Core</a></h4>
+                <p>Diagnose WinRM connectivity and verify remote script editing from Windows 11.</p>
+                <p class="runbook-tags">Volume 01 &middot; PowerShell &middot; WinRM &middot; Windows Server Core</p>
+            </article>
         </div>
-    </article>
+    </div>
 
-    <article class="card runbook-feature">
-        <div>
-            <span class="runbook-volume">Volume 01</span>
-            <h3>PowerShell remoting from Windows 11 to Windows Server Core Execution Runbook</h3>
-            <p>A lab record of troubleshooting WinRM on Windows Server Core
-                and editing remote scripts from PowerShell ISE.</p>
+    <div class="learning-guides" id="learning-guides">
+        <h3 class="knowledge-heading">Learning Guides</h3>
+        <div class="guide-list">
+            <article class="guide-entry" id="runbook-power-bi">
+                <h4>Power BI for Beginners: Interactive Dashboard Fundamentals</h4>
+                <span class="status">Ongoing</span>
+            </article>
+            <article class="guide-entry" id="runbook-html-css-javascript">
+                <h4>Introduction to HTML, CSS, &amp; JavaScript</h4>
+                <span class="status">Ongoing</span>
+            </article>
         </div>
-        <a class="button" href="runbook.html">Read runbook <span aria-hidden="true">&rarr;</span></a>
-    </article>
+    </div>
 
-    <article class="card runbook-feature">
-        <div>
-            <span class="runbook-volume">Volume 02 &middot; Infrastructure</span>
-            <h3>Windows Server Domain Removal</h3>
-            <p>A project runbook for moving a server to a workgroup and validating
-                Dynamics NAV and Business Central services, identity, and user access.</p>
+    <div class="knowledge-topics">
+        <h3 class="knowledge-heading">Topics</h3>
+        <div class="grid">
+            <article class="card" id="topic-microsoft-365">
+                <h4>Microsoft 365</h4>
+                <p>Administration and troubleshooting.</p>
+            </article>
+            <article class="card" id="topic-windows-troubleshooting">
+                <h4>Windows Troubleshooting</h4>
+                <p>Diagnostics and system administration.</p>
+            </article>
+            <article class="card" id="topic-powershell-runbooks">
+                <h4>PowerShell Runbooks</h4>
+                <p>Scripts and operational procedures.</p>
+            </article>
+            <article class="card" id="topic-research-development">
+                <h4>Research &amp; Development</h4>
+                <p>Technical investigations and experiments.</p>
+            </article>
         </div>
-        <a class="button" href="domain-removal-project/dist/index.html">Read runbook <span aria-hidden="true">&rarr;</span></a>
-    </article>
-
-    <article class="card runbook-feature">
-        <div>
-            <span class="runbook-volume">Volume 03 &middot; Storage</span>
-            <h3>SSD &amp; HDD Health Diagnostics</h3>
-            <p>Check Windows disk status with PowerShell, compare wear counters with drive-native
-                SMART attributes, and save a report for tracking changes over time.</p>
-        </div>
-        <a class="button" href="storage-health.html" aria-label="Read SSD and HDD health diagnostics runbook">Read runbook <span aria-hidden="true">&rarr;</span></a>
-    </article>
-
-    <div class="grid">
-
-        <article class="card" id="topic-microsoft-365">
-            <h3>Microsoft 365</h3>
-            <p>Administration and troubleshooting.</p>
-        </article>
-
-        <article class="card" id="topic-windows-troubleshooting">
-            <h3>Windows Troubleshooting</h3>
-            <p>Diagnostics and system administration.</p>
-        </article>
-
-        <article class="card" id="topic-powershell-runbooks">
-            <h3>PowerShell Runbooks</h3>
-            <p>Scripts and operational procedures.</p>
-        </article>
-
-        <article class="card" id="topic-research-development">
-            <h3>Research &amp; Development</h3>
-            <p>Technical investigations and experiments.</p>
-        </article>
-
     </div>
 
 </section>

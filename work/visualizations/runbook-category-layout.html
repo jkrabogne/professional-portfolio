@@ -1,0 +1,94 @@
+<div id="runbook-category-preview" class="viz-dotted-background">
+  <style>
+    #runbook-category-preview {
+      padding: clamp(8px, 2.2%, 20px);
+      font-family: Arial, sans-serif;
+      --ink: light-dark(#172d37, #e5eef2);
+      --soft: light-dark(#48616b, #aec2cb);
+      --line: light-dark(#cfdce0, #35505e);
+      --surface: light-dark(#ffffff, #10222d);
+      --key: light-dark(#006578, #80d6e3);
+      --key-text: light-dark(#ffffff, #0e2831);
+    }
+    #runbook-category-preview .library {
+      padding: clamp(16px, 3.8%, 30px);
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    #runbook-category-preview h2 { margin: 0 0 16px; font-size: 1.55rem; }
+    #runbook-category-preview .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    #runbook-category-preview button {
+      font: inherit; font-size: .9rem; padding: 7px 12px;
+      border-radius: 20px; border: 1px solid var(--line);
+      color: var(--ink); background: var(--surface);
+    }
+    #runbook-category-preview button[aria-pressed="true"] {
+      color: var(--key-text); background: var(--key); border-color: var(--key);
+    }
+    #runbook-category-preview article { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+    #runbook-category-preview h3 { font-size: 1.05rem; margin: 0; }
+    #runbook-category-preview p { margin: 5px 0 0; line-height: 1.45; }
+    #runbook-category-preview .tech { color: var(--soft); font-size: .84rem; }
+    #runbook-category-preview .visually-hidden { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (pointer: coarse) { #runbook-category-preview button { min-height: 44px; } }
+  </style>
+  <section class="library" aria-label="Runbook library">
+    <h2>Runbooks</h2>
+    <div class="filters" role="group" aria-label="Filter by task">
+      <button data-filter="all" type="button" aria-pressed="true">All runbooks</button>
+      <button data-filter="configure" type="button" aria-pressed="false">Setup &amp; changes</button>
+      <button data-filter="maintain" type="button" aria-pressed="false">Health checks</button>
+      <button data-filter="repair" type="button" aria-pressed="false">Troubleshooting</button>
+    </div>
+    <p class="visually-hidden" aria-live="polite"></p>
+    <article data-category="maintain">
+      <h3>Check SSD and HDD health</h3>
+      <p>Compare Windows disk status with drive-reported SMART data to assess wear.</p>
+      <p class="tech">Windows · PowerShell · SMART</p>
+    </article>
+    <article data-category="configure">
+      <h3>Move a Windows Server to a workgroup</h3>
+      <p>Remove the server from its domain and verify that users can still access NAV and Business Central.</p>
+      <p class="tech">Windows Server · Dynamics NAV · Business Central</p>
+    </article>
+    <article data-category="repair">
+      <h3>Troubleshoot PowerShell remoting to Server Core</h3>
+      <p>Diagnose WinRM connectivity and verify remote script editing from Windows 11.</p>
+      <p class="tech">PowerShell · WinRM · Windows Server Core</p>
+    </article>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById("runbook-category-preview");
+      const filters = Array.from(root.querySelectorAll("[data-filter]"));
+      const entries = Array.from(root.querySelectorAll("[data-category]"));
+      const announcement = root.querySelector("[aria-live]");
+      function selectFilter(value) {
+        const selected = filters.find(button => button.dataset.filter === value) || filters[0];
+        for (const button of filters) {
+          button.setAttribute("aria-pressed", String(button === selected));
+        }
+        const category = selected.dataset.filter;
+        for (const entry of entries) {
+          entry.hidden = category !== "all" && entry.dataset.category !== category;
+        }
+        const count = entries.filter(entry => !entry.hidden).length;
+        announcement.textContent = count === 1 ? "1 runbook shown" : count + " runbooks shown";
+      }
+      for (const button of filters) {
+        button.addEventListener("click", () => {
+          const category = button.dataset.filter;
+          selectFilter(category);
+          window.openai?.setWidgetState?.({modelContent: {category}})?.catch(() => {});
+        });
+      }
+      selectFilter(window.openai?.widgetState?.modelContent?.category);
+      window.addEventListener("openai:set_globals", event => {
+        const globals = event.detail?.globals;
+        if (globals && "widgetState" in globals) selectFilter(globals.widgetState?.modelContent?.category);
+      });
+    })();
+  </script>
+</div>

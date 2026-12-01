@@ -26,17 +26,29 @@ for (const link of document.querySelectorAll('.nav-links a[href^="#"]')) {
     const section = document.getElementById(link.hash.slice(1));
     const category = clean(link.textContent);
     categories.set(section.id, category);
-    const heading = section.querySelector("h1, h2");
+    const heading = section.querySelector("h1, h2, h3");
     const summary = Array.from(section.querySelectorAll(":scope > p, :scope > h2, :scope > .availability, :scope > .button"))
         .map(element => element.textContent).join(" ");
     addEntry(link.hash, heading.textContent, "Section", category + " " + summary);
 }
 
-// Index cards first so updates about the same runbook add keywords to its canonical title.
-for (const article of [...document.querySelectorAll(".card"), ...document.querySelectorAll(".update-entry")]) {
+for (const group of document.querySelectorAll("#knowledge-base, #learning-guides")) {
+    const heading = group.querySelector("h2, h3");
+    addEntry("#" + group.id, heading.textContent, "Section", "");
+}
+
+const taskLabels = new Map(Array.from(document.querySelectorAll(".runbook-filters [data-filter]"),
+    button => [button.dataset.filter, clean(button.textContent)]));
+
+// Index library entries before updates so each destination keeps its title and category.
+const articles = document.querySelectorAll(".card, .runbook-entry, .guide-entry");
+for (const article of [...articles, ...document.querySelectorAll(".update-entry")]) {
     const section = article.closest("section");
+    const group = article.closest(".runbook-library, .learning-guides, .knowledge-topics");
+    const category = group ? group.querySelector("h3").textContent : categories.get(section.id);
+    const taskLabel = taskLabels.get(article.dataset.category) || "";
     const href = article.querySelector("a[href]")?.getAttribute("href") || "#" + article.id;
-    addEntry(href, article.querySelector("h3").textContent, categories.get(section.id), article.textContent);
+    addEntry(href, article.querySelector("h3, h4").textContent, category, taskLabel + " " + article.textContent);
 }
 
 function renderResults() {
