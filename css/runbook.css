@@ -25,10 +25,6 @@
 }
 
 .skip-link:focus { top: 1rem; }
-.portfolio-nav .logo { margin: 0; }
-.portfolio-nav .current-area { color: var(--accent); }
-.portfolio-nav > div { display: flex; flex-wrap: wrap; }
-.portfolio-nav > div a { margin: 0 8px; }
 
 .runbook-hero {
     padding: clamp(2.8rem, 5.5vw, 5.5rem) 8%;
@@ -148,8 +144,8 @@
 
 .contents-rail {
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    top: calc(var(--portfolio-nav-height) + 1rem);
+    max-height: calc(100vh - var(--portfolio-nav-height) - 2rem);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
@@ -343,9 +339,6 @@
 }
 
 @media (max-width: 700px) {
-    .portfolio-nav { padding: .9rem 5%; gap: .4rem 1.25rem; }
-    .portfolio-nav > div { gap: .15rem .8rem; }
-    .portfolio-nav > div a { margin: 0; font-size: .88rem; }
     .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
     .runbook-hero h1 { font-size: clamp(2.2rem, 8.5vw, 3.4rem); }
     .hero-links { gap: .8rem 1.1rem; }

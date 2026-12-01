@@ -110,3 +110,10 @@ searchForm.addEventListener("submit", event => {
 });
 window.addEventListener("pageshow", renderResults);
 searchForm.hidden = false;
+
+const submittedQuery = new URLSearchParams(window.location.search).get("q");
+if (submittedQuery) {
+    queryInput.value = submittedQuery;
+    renderResults();
+    if (!window.location.hash) queryInput.focus();
+}

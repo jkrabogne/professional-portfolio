@@ -1,6 +1,7 @@
 const menu = document.querySelector(".chapter-menu");
 const chapterLinks = [...menu.querySelectorAll("a")];
 const chapters = [...document.querySelectorAll(".chapter")];
+const portfolioNav = document.querySelector(".portfolio-nav");
 const narrowScreen = window.matchMedia("(max-width: 850px)");
 
 function sizeMenu() {
@@ -34,7 +35,8 @@ let scheduled = false;
 let activeIndex = -1;
 function markChapter() {
     scheduled = false;
-    const threshold = window.innerHeight * .3;
+    const headerHeight = portfolioNav.offsetHeight;
+    const threshold = headerHeight + (window.innerHeight - headerHeight) * .3;
     let index = 0;
     for (let i = 1; i < chapters.length; i += 1) {
         if (chapters[i].getBoundingClientRect().top > threshold) break;

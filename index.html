@@ -19,11 +19,11 @@
 
 <body>
 
-<nav class="home-nav" aria-label="Portfolio">
-    <div class="logo"><img src="icons/Neon PowerShell JKA Orbit Logo.png"
-     alt="JKA Logo"
-     style="height: 75px; width: auto;"></div>
-
+<!-- shared navbar -->
+<nav class="portfolio-nav" aria-label="Portfolio">
+    <a class="logo" href="#home">
+        <img src="icons/Neon PowerShell JKA Orbit Logo.png" alt="JKA portfolio home">
+    </a>
     <div class="nav-links">
         <a href="#home">Home</a>
         <a href="#updates">Updates</a>
@@ -33,10 +33,12 @@
         <a href="#runbooks">Runbooks</a>
         <a href="#contact">Contact</a>
     </div>
-    <form class="portfolio-search" role="search" aria-label="Portfolio" hidden>
+    <form class="portfolio-search" action="index.html" method="get" role="search" aria-label="Portfolio" hidden>
         <div class="search-field">
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="portfolio-query" type="search" aria-label="Search the portfolio"
+            <button class="search-submit" type="submit" aria-label="Search the portfolio">
+                <span class="search-icon" aria-hidden="true"></span>
+            </button>
+            <input id="portfolio-query" name="q" type="search" aria-label="Search the portfolio"
                    placeholder="Search the portfolio" autocomplete="off" enterkeyhint="search">
             <button type="button" class="search-clear" hidden>Clear</button>
         </div>
@@ -46,6 +48,8 @@
         </div>
     </form>
 </nav>
+<script src="js/navbar.js" defer></script>
+<!-- end shared navbar -->
 
 <section class="hero" id="home">
 

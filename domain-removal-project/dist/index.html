@@ -12,18 +12,37 @@
 </head>
 <body class="runbook-page" id="top">
     <a class="skip-link" href="#reader">Skip to the runbook</a>
+    <!-- shared navbar -->
     <nav class="portfolio-nav" aria-label="Portfolio">
-        <a class="logo" href="../../index.html#home">JKA.dev</a>
-        <div>
+        <a class="logo" href="../../index.html#home">
+            <img src="icons/Neon PowerShell JKA Orbit Logo.png" alt="JKA portfolio home">
+        </a>
+        <div class="nav-links">
             <a href="../../index.html#home">Home</a>
             <a href="../../index.html#updates">Updates</a>
             <a href="../../index.html#about">About</a>
             <a href="../../index.html#skills">Skills</a>
             <a href="../../index.html#projects">Projects</a>
-            <a class="current-area" href="../../index.html#runbooks">Runbooks</a>
+            <a href="../../index.html#runbooks" aria-current="location">Runbooks</a>
             <a href="../../index.html#contact">Contact</a>
         </div>
+        <form class="portfolio-search" action="../../index.html" method="get" role="search" aria-label="Portfolio">
+            <div class="search-field">
+                <button class="search-submit" type="submit" aria-label="Search the portfolio">
+                    <span class="search-icon" aria-hidden="true"></span>
+                </button>
+                <input id="portfolio-query" name="q" type="search" aria-label="Search the portfolio"
+                       placeholder="Search the portfolio" autocomplete="off" enterkeyhint="search">
+                <button type="button" class="search-clear" hidden>Clear</button>
+            </div>
+            <div class="search-panel" hidden>
+                <p class="search-status" role="status"></p>
+                <ul class="search-results" aria-label="Search results" hidden></ul>
+            </div>
+        </form>
     </nav>
+    <script src="js/navbar.js" defer></script>
+    <!-- end shared navbar -->
     <main>
         <header class="hero runbook-hero">
             <div class="hero-inner">

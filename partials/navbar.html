@@ -1,0 +1,29 @@
+<nav class="portfolio-nav" aria-label="Portfolio">
+    <a class="logo" href="{{home}}#home">
+        <img src="icons/Neon PowerShell JKA Orbit Logo.png" alt="JKA portfolio home">
+    </a>
+    <div class="nav-links">
+        <a href="{{home}}#home">Home</a>
+        <a href="{{home}}#updates">Updates</a>
+        <a href="{{home}}#about">About</a>
+        <a href="{{home}}#skills">Skills</a>
+        <a href="{{home}}#projects">Projects</a>
+        <a href="{{home}}#runbooks"{{runbooksCurrent}}>Runbooks</a>
+        <a href="{{home}}#contact">Contact</a>
+    </div>
+    <form class="portfolio-search" action="{{index}}" method="get" role="search" aria-label="Portfolio"{{searchHidden}}>
+        <div class="search-field">
+            <button class="search-submit" type="submit" aria-label="Search the portfolio">
+                <span class="search-icon" aria-hidden="true"></span>
+            </button>
+            <input id="portfolio-query" name="q" type="search" aria-label="Search the portfolio"
+                   placeholder="Search the portfolio" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="search-clear" hidden>Clear</button>
+        </div>
+        <div class="search-panel" hidden>
+            <p class="search-status" role="status"></p>
+            <ul class="search-results" aria-label="Search results" hidden></ul>
+        </div>
+    </form>
+</nav>
+<script src="js/navbar.js" defer></script>

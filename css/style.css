@@ -4,6 +4,8 @@
         }
 
         html {
+            --portfolio-nav-height: 5rem;
+            scroll-padding-top: var(--portfolio-nav-height);
             scroll-behavior: smooth;
         }
 
@@ -15,7 +17,7 @@
             line-height: 1.7;
         }
 
-        nav {
+        .portfolio-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -26,20 +28,44 @@
             border-bottom: 1px solid #334155;
         }
 
-        nav a {
+        @media screen {
+            .portfolio-nav {
+                position: sticky;
+                top: 0;
+                z-index: 4;
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+        }
+
+        .nav-links a {
             color: #e2e8f0;
-            margin: 8px;
             text-decoration: none;
         }
 
-        nav a:hover {
+        .nav-links a:hover,
+        .nav-links a[aria-current="location"] {
             color: #38bdf8;
         }
 
-        .logo {
-            color: #38bdf8;
-            font-size: 24px;
-            font-weight: bold;
+        .nav-links a[aria-current="location"] {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
+        .portfolio-nav a:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 3px;
+        }
+
+        .portfolio-nav .logo img {
+            display: block;
+            height: 75px;
+            width: auto;
         }
 
         .hero {
@@ -68,21 +94,10 @@
             max-width: 100%;
         }
 
-        .nav-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem 1rem;
-        }
-
-        .home-nav a {
-            margin: 0;
-        }
-
         .search-field {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
-            padding: 0 0.9rem;
+            padding-right: 0.9rem;
             background: #090f1c;
             border: 1px solid #64748b;
             border-radius: 7px;
@@ -91,6 +106,24 @@
         .search-field:focus-within {
             outline: 2px solid #38bdf8;
             outline-offset: 2px;
+        }
+
+        .search-submit {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 2.75rem;
+            height: 2.75rem;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .search-submit:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: -3px;
         }
 
         .search-icon {
@@ -154,10 +187,28 @@
             box-shadow: 0 12px 24px #02061766;
         }
 
+        /* Allow for wrapped rows before the navbar's exact height is available. */
+        @media (max-width: 62rem) {
+            html {
+                --portfolio-nav-height: 10rem;
+            }
+        }
+
         @media (max-width: 60rem) {
+            .portfolio-nav {
+                padding: 0.5rem 5% 1rem;
+                gap: 0.5rem 1rem;
+            }
+
             .portfolio-search,
             .search-panel {
                 width: 100%;
+            }
+        }
+
+        @media (max-width: 48rem) {
+            html {
+                --portfolio-nav-height: 14rem;
             }
         }
 
