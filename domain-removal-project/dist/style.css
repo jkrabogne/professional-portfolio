@@ -343,6 +343,48 @@
             color: #38bdf8;
         }
 
+        .project-case-study {
+            grid-column: 1 / -1;
+            display: grid;
+            gap: 1rem 2rem;
+            align-items: center;
+        }
+
+        .project-type {
+            display: inline-block;
+            padding: 0.15rem 0.65rem;
+            border: 1px solid #336077;
+            border-radius: 2rem;
+            color: #9bdcf8;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .project-case-study h3 {
+            margin: 0.5rem 0 0;
+        }
+
+        .project-case-study p {
+            margin: 0 0 0.55rem;
+            color: #cbd5e1;
+        }
+
+        .project-case-study a {
+            color: #38bdf8;
+            text-underline-offset: 0.2em;
+        }
+
+        .project-case-study a:focus-visible {
+            outline: 2px solid #f8fafc;
+            outline-offset: 3px;
+        }
+
+        @media (min-width: 48rem) {
+            .project-case-study {
+                grid-template-columns: 1fr 1.5fr;
+            }
+        }
+
         .button {
             display: inline-block;
             background: #0284c7;

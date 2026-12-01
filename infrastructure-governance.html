@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How Jazper Kyle Abogne built a SharePoint Online portal for infrastructure governance, deployment playbooks and knowledge management at Retail Software Associates.">
+    <title>IT Infrastructure Governance &amp; Knowledge Management Portal | Jazper Kyle Abogne</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/infrastructure-governance.css">
+</head>
+<body>
+    <!-- shared navbar -->
+    <nav class="portfolio-nav" aria-label="Portfolio">
+        <a class="logo" href="index.html#home">
+            <img src="icons/Neon PowerShell JKA Orbit Logo.png" alt="JKA portfolio home">
+        </a>
+        <div class="nav-links">
+            <a href="index.html#home">Home</a>
+            <a href="index.html#updates">Updates</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#skills">Skills</a>
+            <a href="index.html#projects" aria-current="location">Projects</a>
+            <a href="index.html#runbooks">Runbooks</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+        <form class="portfolio-search" action="index.html" method="get" role="search" aria-label="Portfolio">
+            <div class="search-field">
+                <button class="search-submit" type="submit" aria-label="Search the portfolio">
+                    <span class="search-icon" aria-hidden="true"></span>
+                </button>
+                <input id="portfolio-query" name="q" type="search" aria-label="Search the portfolio"
+                       placeholder="Search the portfolio" autocomplete="off" enterkeyhint="search">
+                <button type="button" class="search-clear" hidden>Clear</button>
+            </div>
+            <div class="search-panel" hidden>
+                <p class="search-status" role="status"></p>
+                <ul class="search-results" aria-label="Search results" hidden></ul>
+            </div>
+        </form>
+    </nav>
+    <script src="js/navbar.js" defer></script>
+    <!-- end shared navbar -->
+
+    <main class="governance-case">
+        <header class="case-intro">
+            <div class="case-wrap">
+                <div class="case-heading">
+                    <div>
+                        <span class="project-type">Company project</span>
+                        <h1>IT Infrastructure Governance &amp; Knowledge Management Portal</h1>
+                        <p class="case-lead">I initiated, designed and built a SharePoint Online portal to give our infrastructure team one place to find a deployment procedure, check who owns a service, or look up an administrative command.</p>
+                    </div>
+                    <dl class="case-facts">
+                        <dt>Company</dt>
+                        <dd>Retail Software Associates</dd>
+                        <dt>My role</dt>
+                        <dd>IT Infrastructure Consultant</dd>
+                        <dt>Platform</dt>
+                        <dd>Microsoft 365 · SharePoint Online</dd>
+                        <dt>Year</dt>
+                        <dd>2026</dd>
+                    </dl>
+                </div>
+                <figure class="portal-figure">
+                    <a href="assets/infrastructure-governance/portal-quick-links.webp" aria-label="Open the SharePoint homepage excerpt at full size">
+                        <img src="assets/infrastructure-governance/portal-quick-links.webp" width="1243" height="410" alt="SharePoint homepage with quick links to six knowledge areas, the Infrastructure Practice Charter, PowerShell Commands and the Infra DevOps Board.">
+                    </a>
+                    <figcaption>The homepage gives the team direct access to the document library, command reference and infrastructure activity board.</figcaption>
+                </figure>
+            </div>
+        </header>
+
+        <div class="case-wrap case-body">
+            <section class="library-story" aria-labelledby="library-heading">
+                <div>
+                    <h2 id="library-heading">Organizing the library around the team’s work</h2>
+                    <p>Technical documents were scattered, and the team lacked a common set of runbooks. Someone preparing a rollout needed a hardware checklist. Someone reviewing an incident needed the service boundaries and a record of what happened.</p>
+                    <p>I organized one SharePoint document library into six folders by purpose. Client engagement records sit alongside deployment and monitoring material. Practice Development holds training and workshop resources, while Reference and Tools holds scripts, templates and quick-reference sheets.</p>
+                </div>
+                <figure>
+                    <a href="assets/infrastructure-governance/library-structure.webp" aria-label="Open the document library excerpt at full size">
+                        <img src="assets/infrastructure-governance/library-structure.webp" width="569" height="316" loading="lazy" alt="Six numbered folders in the Documents library, from Governance and Standards through Reference and Tools.">
+                    </a>
+                    <figcaption>All six knowledge areas share the same Documents library.</figcaption>
+                </figure>
+            </section>
+
+            <section class="case-examples" aria-labelledby="examples-heading">
+                <h2 id="examples-heading">From service ownership to incident review</h2>
+                <div class="example-grid">
+                    <article>
+                        <h3>Governance and standards</h3>
+                        <p>The service catalogue and scope boundary matrix give the team a place to define what it supports. Baselines, a governance log and a version archive sit alongside them.</p>
+                        <a href="assets/infrastructure-governance/governance-standards.webp" aria-label="Open the governance and standards folders at full size">
+                            <img src="assets/infrastructure-governance/governance-standards.webp" width="619" height="403" loading="lazy" alt="Governance folders include Baselines, Governance Log, Scope Boundary Matrix and Service Catalogue.">
+                        </a>
+                    </article>
+                    <article>
+                        <h3>Deployment playbooks</h3>
+                        <p>A hardware checklist and known-issues library support deployment preparation. The playbooks distinguish online and offline point-of-sale procedures from SaaS deployments.</p>
+                        <a href="assets/infrastructure-governance/deployment-playbooks.webp" aria-label="Open the deployment playbook folders at full size">
+                            <img src="assets/infrastructure-governance/deployment-playbooks.webp" width="614" height="402" loading="lazy" alt="Deployment Tracker, Known Issues Library, Pre-Deployment Hardware Checklist and folders for three sets of procedures.">
+                        </a>
+                    </article>
+                    <article>
+                        <h3>Monitoring and telemetry</h3>
+                        <p>The incident register sits with endpoint baselines, weekly security reports and SaaS telemetry. These records give the team a starting point when it needs evidence for an escalation.</p>
+                        <a href="assets/infrastructure-governance/monitoring-telemetry.webp" aria-label="Open the monitoring and telemetry folders at full size">
+                            <img src="assets/infrastructure-governance/monitoring-telemetry.webp" width="610" height="302" loading="lazy" alt="Monitoring folders include Incident Register, Intune Endpoint Baseline, MDE Weekly Status Reports and SaaS telemetry.">
+                        </a>
+                    </article>
+                </div>
+            </section>
+
+            <section class="case-reference" aria-labelledby="commands-heading">
+                <h2 id="commands-heading">A reference for recurring commands</h2>
+                <div>
+                    <p>For shorter tasks, I used a SharePoint list called <strong>PowerShell Commands</strong>. Its <em>Title</em> and <em>Syntax</em> columns pair a task with its command. One entry covers restarting a Dynamics NAV service and checking its status. Another records the T-SQL for backing up a database and verifying the backup.</p>
+                    <p>The project delivered a shared structure for procedures, references and operational records. Faster onboarding and clearer incident handoffs were goals. Their impact has yet to be measured.</p>
+                </div>
+            </section>
+            <a class="back-to-projects" href="index.html#projects">Back to Projects</a>
+        </div>
+    </main>
+    <footer><p>&copy; 2026 Jazper Kyle Abogne.</p></footer>
+</body>
+</html>
