@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="js/portfolio-search.js" defer></script>
     <script src="js/runbook-filters.js" defer></script>
+    <script src="js/contact.js" defer></script>
 
 </head>
 
@@ -87,7 +88,7 @@
     <article class="update-entry">
         <time datetime="2026-12-01">1 December 2026</time>
         <div>
-            <h3><a href="infrastructure-governance.html">IT Infrastructure Governance & Knowledge Management Portal<span aria-hidden="true">&rarr;</span></a></h3>
+            <h3><a href="infrastructure-governance">IT Infrastructure Governance & Knowledge Management Portal<span aria-hidden="true">&rarr;</span></a></h3>
             <p>I built a SharePoint Online portal for the infrastructure team at Retail Software Associates.
                  The case study shows how the team can use it to check who owns a service,
                 find a deployment checklist, and review incident records.</p>
@@ -338,28 +339,32 @@
 
 </section>
 
-<section id="contact">
+<section id="contact" aria-labelledby="contact-title">
 
-    <h2 class="section-title">Contact</h2>
+    <h2 class="section-title" id="contact-title">Contact</h2>
 
     <p>
         Open to IT opportunities, technical collaboration
         and knowledge sharing.
     </p>
 
-    <!-- Replace these with your personal profile URLs -->
-
-    <a class="button"
-       href="https://www.linkedin.com/"
-       target="_blank" rel="noopener noreferrer">
-        LinkedIn
-    </a>
-
-    <a class="button"
-       href="https://github.com/"
-       target="_blank" rel="noopener noreferrer">
-        GitHub
-    </a>
+    <div class="contact-card">
+        <div class="contact-email-row">
+            <div>
+                <h3>Email</h3>
+                <span id="contact-email">jkrabogne@outlook.com</span>
+            </div>
+            <div class="contact-actions">
+                <a class="contact-action" href="mailto:jkrabogne@outlook.com">Send email</a>
+                <button class="contact-action" id="copy-email" type="button" hidden>Copy email</button>
+            </div>
+        </div>
+        <p class="contact-feedback" role="status"></p>
+        <div class="contact-links">
+            <span>Call or text <a href="tel:+639932641391">+63 993 264 1391</a></span>
+            <a href="https://www.linkedin.com/in/jazperkyle/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+    </div>
 
 </section>
 

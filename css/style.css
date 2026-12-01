@@ -395,6 +395,95 @@
             margin: 10px 10px 10px 0;
         }
 
+        .contact-card {
+            max-width: 45rem;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            background: #131e30;
+        }
+
+        .contact-email-row,
+        .contact-actions,
+        .contact-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .contact-email-row {
+            justify-content: space-between;
+            gap: 1rem 1.5rem;
+        }
+
+        .contact-email-row h3 {
+            margin: 0 0 0.15rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        #contact-email {
+            font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-actions {
+            gap: 0.5rem;
+        }
+
+        .contact-action {
+            padding: 0.6rem 1rem;
+            border: 1px solid #38bdf8;
+            border-radius: 7px;
+            background: #38bdf8;
+            color: #082137;
+            font: inherit;
+            font-weight: 600;
+            line-height: 1.5;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button.contact-action {
+            border-color: #64748b;
+            background: transparent;
+            color: #f8fafc;
+        }
+
+        .contact-action:hover {
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+            color: #082137;
+        }
+
+        .contact-card :focus-visible {
+            outline: 2px solid #f8fafc;
+            outline-offset: 3px;
+        }
+
+        .contact-feedback {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        .contact-feedback:not(:empty) {
+            margin-top: 0.75rem;
+        }
+
+        .contact-links {
+            gap: 0.5rem 1.5rem;
+            margin-top: 1.2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #334155;
+            color: #cbd5e1;
+        }
+
+        .contact-links a {
+            color: #38bdf8;
+            text-underline-offset: 0.2em;
+        }
+
         .status {
             color: #fbbf24;
             font-size: 12px;
@@ -539,4 +628,3 @@
                 min-height: 44px;
             }
         }
-
