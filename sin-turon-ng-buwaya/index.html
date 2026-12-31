@@ -82,8 +82,8 @@
   height:var(--hint-height);line-height:var(--hint-height);font-weight:600;pointer-events:none
 }
 .stb-app .tier-hint span {font-family:Arial,sans-serif;font-size:1.25em;vertical-align:-.03em;margin-right:.2em}
-/* Reserve the line so the slider stays under the pointer throughout a drag. */
-.stb-app .tier-hint.seen,.stb-app.running .tier-hint {visibility:hidden}
+/* Keep the slider in place when the fuse lights. */
+.stb-app.running .tier-hint {visibility:hidden}
 .stb-app .track {position:relative;height:18px;margin:0 calc(7.292% - 4.5px);display:flex;align-items:center;justify-content:space-between}
 .stb-app .track::before {content:"";position:absolute;inset:calc(50% - 2px) 0 auto;height:4px;border-radius:4px;background:linear-gradient(90deg,#ffb23e var(--fill),#647180 var(--fill))}
 .stb-app .track i {width:9px;height:9px;position:relative;background:#b0b9c3;border-radius:100%;box-shadow:0 0 0 2px #202c39}
@@ -1407,7 +1407,6 @@ const tierButtons=Array.from(app.querySelectorAll('[data-tier]'));
 function setTier(t){
   if(active())return;
   if(phase==='done')reset();
-  if(t!==tier)$('tierHint').classList.add('seen');
   tier=clamp(round(t),0,2);const conf=CONFIG.tiers[tier];
   $('tier').value=tier;
   $('tier').setAttribute('aria-valuetext',conf.name+', '+fmt(conf.rolls)+' rolls'+(tier===2?', Max Chaos':''));
