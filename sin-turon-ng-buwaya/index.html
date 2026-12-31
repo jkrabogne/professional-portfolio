@@ -230,6 +230,7 @@
 'use strict';
 const CONFIG = {
   creatorName: 'Jazper Kyle Abogne',
+  finaleText: 'From: Beng-Bang Nar-Crocs and Sar-Ugh',
   portfolioUrl: '../index.html',
   showPortfolioLink: true,
   year: 2027,
@@ -1342,8 +1343,8 @@ let greeting,targets=[];
 function newYear(){
   const el=surface(960,236),c=el.getContext('2d');
   type(c,'HAPPY NEW YEAR '+CONFIG.year,480,82,904,101,'#fff',display);
-  const name=CONFIG.creatorName;
-  type(c,name,480,187,min(830,32*name.length),44,'#fff','bold 100px Arial');
+  const caption=CONFIG.finaleText, width=min(830,32*caption.length);
+  type(c,caption,480,187,width,44,'#fff','bold 100px Arial');
   const rgba=c.getImageData(0,0,960,236).data,points=[];
   for(let y=0;y<236;y+=6)for(let x=0;x<960;x+=6)if(rgba[(y*960+x)*4+3]>127)points.push([x,y]);
   const count=reduce()?0:min(290,Math.floor(CONFIG.maxParticles*.51));
@@ -1354,7 +1355,7 @@ function newYear(){
   greeting=surface(960,236,2);
   const g=greeting.getContext('2d');
   type(g,'HAPPY NEW YEAR '+CONFIG.year,480,82,904,101,'#ffe080',display,'#491e0d',10);
-  type(g,name,480,187,min(830,32*name.length),44,'#fff6d2','bold 100px Arial','#102036',16);
+  type(g,caption,480,187,width,44,'#fff6d2','bold 100px Arial','#102036',16);
   g.globalCompositeOperation='source-atop';
   g.fillStyle=vert(g,30,110,'#fff8bd80','#ffb82800','#ff8226a1');
   g.fillRect(23,29,914,104);
@@ -1460,7 +1461,7 @@ function finish(){
   spray(hx(568),hy(325),64,true,true);
   spray(W/2,H*.29,42,true,true);puff(hx(517),hy(318),9);
   if(!reduce())shake=10*unit();
-  controls();$('status').textContent='Happy New Year '+CONFIG.year+'! '+CONFIG.creatorName;
+  controls();$('status').textContent='Happy New Year '+CONFIG.year+'! '+CONFIG.finaleText;
 }
 function report(){
   phase='done';controls();targets.length=0;
